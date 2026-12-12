@@ -1,0 +1,4088 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ციფრული სამყაროს მკვლევარები — კომპიუტერული ტექნოლოგიები</title>
+  <style>
+    /* ==========================================================================
+       1. ძირითადი ცვლადები და გლობალური სტილები (Offline-ready, System Fonts)
+       ========================================================================== */
+    :root {
+      --bg-main: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-body: #1e293b;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --radius-xl: 22px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-xs: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* თემების ინდივიდუალური ფერები */
+      --theme-paint: #0284c7;
+      --theme-paint3d: #7c3aed;
+      --theme-play: #ea580c;
+      --theme-word: #1d4ed8;
+      --theme-excel: #059669;
+      --theme-ppt: #dc2626;
+      --theme-scratch: #16a34a;
+    }
+
+    :root {
+      --hero-bg-image: url("gpt-image-2.5-sunburst_ციფრული_სამყაროს_მკვლევრები_-0_2.jpg"),
+                       url("gpt-image-2.5-sunburst_ციფრული_სამყაროს_მკვლევრები_-0.jpg"),
+                       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 720'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23dbeafe'/%3E%3Cstop offset='55%25' stop-color='%23e0e7ff'/%3E%3Cstop offset='100%25' stop-color='%23f1f5f9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='720' fill='url(%23sky)'/%3E%3Ccircle cx='980' cy='150' r='90' fill='%23fde68a' opacity='0.75'/%3E%3Cpath d='M120 560 Q360 390 620 540 T1120 480 L1120 720 L120 720 Z' fill='%23bfdbfe' opacity='0.65'/%3E%3Crect x='220' y='210' width='310' height='210' rx='22' fill='%23ffffff' stroke='%2393c5fd' stroke-width='4'/%3E%3Crect x='255' y='250' width='140' height='22' rx='11' fill='%232563eb' opacity='0.85'/%3E%3Crect x='255' y='290' width='230' height='14' rx='7' fill='%23cbd5e1'/%3E%3Crect x='255' y='318' width='190' height='14' rx='7' fill='%23e2e8f0'/%3E%3Crect x='255' y='356' width='76' height='36' rx='10' fill='%230284c7'/%3E%3Crect x='345' y='356' width='76' height='36' rx='10' fill='%237c3aed'/%3E%3Crect x='435' y='356' width='76' height='36' rx='10' fill='%23059669'/%3E%3Ccircle cx='820' cy='390' r='115' fill='%23ffffff' stroke='%23c4b5fd' stroke-width='4'/%3E%3Cpolygon points='820,315 885,435 755,435' fill='%237c3aed' opacity='0.82'/%3E%3C/svg%3E");
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Sylfaen", "DejaVu Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.06) 0%, transparent 42%),
+                        radial-gradient(circle at 88% 12%, rgba(124, 58, 237, 0.05) 0%, transparent 40%);
+      color: var(--text-body);
+      line-height: 1.68;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button,
+    select,
+    input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    /* მაღალი კონტრასტის ფოკუს-ინდიკატორი კლავიატურით და პროექტორით მუშაობისთვის */
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    .block-card:focus-visible,
+    .topic-card:focus-visible,
+    .rubric-cell-selectable:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.18);
+    }
+
+    /* ==========================================================================
+       2. ნავიგაციის პანელი (Header & Mobile Navigation)
+       ========================================================================== */
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .nav-container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0.75rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      padding: 0.25rem 0.4rem 0.25rem 0;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+    }
+
+    .brand:hover .brand-text h1 {
+      color: var(--primary);
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-text h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.22;
+      transition: var(--transition);
+    }
+
+    .brand-text span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 0.1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      position: relative;
+      background: transparent;
+      color: var(--text-body);
+      padding: 0.56rem 0.92rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1px solid transparent;
+    }
+
+    .nav-btn:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #dbeafe;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26);
+    }
+
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .mobile-menu-toggle {
+      display: none;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 0.58rem 0.68rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+    }
+
+    .mobile-menu-toggle:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    @media (max-width: 1020px) {
+      .mobile-menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem 1.25rem 1.25rem;
+        gap: 0.4rem;
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--shadow-lg);
+      }
+      .nav-links.open {
+        display: flex;
+        animation: drawerSlide 0.2s ease-out;
+      }
+      .nav-btn {
+        justify-content: flex-start;
+        padding: 0.82rem 1rem;
+        font-size: 0.98rem;
+      }
+      .nav-btn.active::after {
+        display: none;
+      }
+    }
+
+    @keyframes drawerSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       3. კონტეინერი და საერთო კომპონენტები
+       ========================================================================== */
+    main {
+      flex: 1;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.9rem 1.35rem 3.75rem;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 1.3rem 1rem 2.75rem;
+      }
+    }
+
+    .section-fade {
+      animation: fadeIn 0.32s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.85rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.04rem;
+      max-width: 820px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.3rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-align: center;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-body);
+      border: 1.5px solid var(--border-color);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover {
+      background: #047857;
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    /* ==========================================================================
+       4. მთავარი გვერდი (Hero & Quick Blocks)
+       ========================================================================== */
+    .home-view-backdrop {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background-color: #f8fafc;
+      background-image: var(--hero-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-soft);
+    }
+
+    .home-view-backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(248, 250, 252, 0.78) 0%,
+        rgba(241, 245, 249, 0.86) 55%,
+        rgba(248, 250, 252, 0.92) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .home-view-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-banner {
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 2.35rem 2.2rem;
+      margin-bottom: 2.25rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: grid;
+      grid-template-columns: 1.38fr 0.62fr;
+      gap: 2.25rem;
+      align-items: center;
+    }
+
+    .hero-visual-panel {
+      width: 100%;
+      min-height: 230px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      box-shadow: var(--shadow-md);
+      background-color: #e2e8f0;
+      background-image: var(--hero-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    @media (max-width: 860px) {
+      .home-view-backdrop {
+        padding: 1rem;
+      }
+      .hero-banner {
+        grid-template-columns: 1fr;
+        padding: 2.1rem 1.5rem;
+        text-align: center;
+      }
+      .hero-visual-panel {
+        display: none;
+      }
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.36rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-banner h1 {
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #fde047;
+      margin-bottom: 1rem;
+    }
+
+    .hero-desc {
+      font-size: 1.03rem;
+      color: #e0e7ff;
+      margin-bottom: 1.75rem;
+      max-width: 660px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 860px) {
+      .hero-actions {
+        justify-content: center;
+      }
+    }
+
+    .btn-hero-light {
+      background: #ffffff;
+      color: #1e3a8a;
+      padding: 0.82rem 1.55rem;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+    }
+    .btn-hero-light:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+    }
+
+    .btn-hero-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      padding: 0.82rem 1.45rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .btn-hero-glass:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* მთავარი 4 ბლოკის ბარათები */
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.35rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .block-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .block-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-color);
+    }
+
+    .block-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.15rem;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+    }
+
+    .block-card h3 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-bottom: 0.55rem;
+      color: var(--text-main);
+    }
+
+    .block-card p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 1.3rem;
+    }
+
+    .block-link {
+      font-weight: 800;
+      font-size: 0.93rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* პროგრესის მოკლე ვიჯეტი მთავარ გვერდზე */
+    .mini-progress-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.55rem 1.8rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .progress-track {
+      height: 12px;
+      background: var(--border-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #059669);
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    /* ==========================================================================
+       5. სასწავლო თემების ბარათები და გახსნილი თემის გვერდი
+       ========================================================================== */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .topic-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-color);
+    }
+
+    .topic-card-banner {
+      padding: 1.5rem 1.6rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topic-card-body {
+      padding: 1.55rem 1.6rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .topic-card-body h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      color: var(--text-main);
+    }
+
+    .topic-card-body p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1.35rem;
+    }
+
+    /* გახსნილი თემის დეტალური გვერდი */
+    .topic-detail-hero {
+      border-radius: var(--radius-xl);
+      padding: 2.1rem 2rem;
+      color: #ffffff;
+      margin-bottom: 1.85rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1.6rem;
+      margin-bottom: 1.85rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .content-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .content-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .content-box h3 {
+      font-size: 1.26rem;
+      font-weight: 800;
+      margin-bottom: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lesson-block {
+      padding: 1.15rem 1.3rem;
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin-bottom: 1.05rem;
+      border-top: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .lesson-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .lesson-block h4 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .lesson-block ul {
+      padding-left: 1.3rem;
+      color: var(--text-body);
+      font-size: 0.95rem;
+    }
+
+    .lesson-block li {
+      margin-bottom: 0.38rem;
+    }
+
+    .lesson-block li:last-child {
+      margin-bottom: 0;
+    }
+
+    .interface-frame {
+      margin: 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    .interface-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 340px;
+      object-fit: contain;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+    }
+
+    .interface-fallback {
+      display: none;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--warning-bg);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .interface-caption {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+      line-height: 1.5;
+    }
+
+    .term-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .term-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .term-item strong {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .term-item span {
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    .visual-schema-box {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+      text-align: center;
+    }
+
+    .topic-footer-actions {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ==========================================================================
+       6. ინტერაქტიული ქვიზების სისტემა
+       ========================================================================== */
+    .quiz-container {
+      max-width: 840px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      padding: 2.15rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (max-width: 600px) {
+      .quiz-container {
+        padding: 1.35rem;
+      }
+    }
+
+    .quiz-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.7rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .question-type-badge {
+      display: inline-block;
+      padding: 0.28rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 0.9rem;
+    }
+
+    .question-text {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 1.4rem;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.55rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateX(2px);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success) !important;
+      background: var(--success-bg) !important;
+      color: #065f46 !important;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger) !important;
+      background: var(--danger-bg) !important;
+      color: #991b1b !important;
+    }
+
+    .option-marker {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .option-btn.multiple .option-marker {
+      border-radius: 7px;
+    }
+
+    .option-btn.selected .option-marker {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* შესაბამისობის (Matching) კითხვის სტილი */
+    .matching-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 0.9rem 1.05rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    @media (max-width: 640px) {
+      .matching-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .matching-select {
+      width: 100%;
+      padding: 0.68rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .instant-feedback {
+      padding: 1.05rem 1.25rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.35rem;
+      font-size: 0.96rem;
+    }
+
+    .instant-feedback.ok {
+      background: var(--success-bg);
+      border: 1.5px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .instant-feedback.err {
+      background: var(--danger-bg);
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .review-item {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1rem;
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       7. პრაქტიკული სავარჯიშოები
+       ========================================================================== */
+    .filter-pills {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.65rem;
+    }
+
+    .pill-btn {
+      padding: 0.52rem 1.05rem;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-body);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .exercises-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 1.45rem;
+    }
+
+    .exercise-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.55rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .exercise-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-color);
+    }
+
+    .exercise-card.completed {
+      border-color: #6ee7b7;
+      background: #fafffc;
+    }
+
+    .checklist-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      margin: 1rem 0;
+      border: 1px solid var(--border-soft);
+    }
+
+    .checklist-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      color: var(--text-body);
+    }
+
+    .checklist-label:last-child {
+      margin-bottom: 0;
+    }
+
+    .checklist-label input {
+      margin-top: 0.22rem;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       8. შეფასების რუბრიკები (ინტერაქტიული ცხრილი)
+       ========================================================================== */
+    .rubric-table-wrap {
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.6rem;
+    }
+
+    table.rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    table.rubric-table th,
+    table.rubric-table td {
+      border: 1px solid var(--border-soft);
+      padding: 0.95rem;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    table.rubric-table th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .rubric-cell-selectable {
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .rubric-cell-selectable:hover {
+      background: var(--primary-soft);
+    }
+
+    .rubric-cell-selectable.picked {
+      background: #dbeafe;
+      outline: 2.5px solid var(--primary);
+      outline-offset: -2.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .rubric-summary-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       9. მოსწავლის პროგრესი და ჯილდოები (Badges)
+       ========================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-value {
+      font-size: 2.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+      margin: 0.35rem 0;
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .badge-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      border: 1.5px solid var(--border-soft);
+      text-align: center;
+      transition: var(--transition);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .badge-card.locked {
+      opacity: 0.6;
+      filter: grayscale(0.85);
+      background: var(--bg-subtle);
+    }
+
+    .badge-card.unlocked {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      box-shadow: var(--shadow-md);
+    }
+
+    .badge-medal {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 0.85rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      background: #fef3c7;
+      box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    /* შეტყობინების მოდალი (alert/confirm-ის ნაცვლად) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 1rem;
+    }
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 450px;
+      width: 100%;
+      padding: 1.85rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    footer {
+      background: #0f172a;
+      color: #94a3b8;
+      text-align: center;
+      padding: 1.65rem 1.25rem;
+      font-size: 0.9rem;
+      margin-top: auto;
+      border-top: 1px solid #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       მთავარი ნავიგაცია
+       ======================================================================== -->
+  <header>
+    <div class="nav-container">
+      <div class="brand" tabindex="0" role="button" aria-label="მთავარი გვერდი — ციფრული სამყაროს მკვლევარები" onclick="navigateTo('home')" onkeydown="handleActivationKey(event, () => navigateTo('home'))">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ციფრული სამყაროს მკვლევარები</h1>
+          <span>კომპიუტერული ტექნოლოგიები (II–VI კლასები)</span>
+        </div>
+      </div>
+
+      <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="მენიუს გახსნა">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="მთავარი ნავიგაცია">
+        <button class="nav-btn active" data-nav="home" onclick="navigateTo('home')">მთავარი</button>
+        <button class="nav-btn" data-nav="topics" onclick="navigateTo('topics')">1. სასწავლო თემები</button>
+        <button class="nav-btn" data-nav="quizzes" onclick="navigateTo('quizzes')">2. ინტერაქტიული ქვიზები</button>
+        <button class="nav-btn" data-nav="exercises" onclick="navigateTo('exercises')">3. პრაქტიკული სავარჯიშოები</button>
+        <button class="nav-btn" data-nav="rubrics" onclick="navigateTo('rubrics')">4. შეფასების რუბრიკები</button>
+        <button class="nav-btn" data-nav="progress" onclick="navigateTo('progress')">5. ჩემი პროგრესი</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       მთავარი კონტენტის არე
+       ======================================================================== -->
+  <main id="appRoot"></main>
+
+  <!-- ========================================================================
+       დადასტურების / შეტყობინების მოდალი (alert/confirm-ის ნაცვლად)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="customModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="font-size:1.25rem; font-weight:800; margin-bottom:0.6rem; color:#0f172a;">შეტყობინება</h3>
+      <p id="modalMessage" style="color:#475569; margin-bottom:1.45rem; font-size:0.98rem;"></p>
+      <div id="modalActions" style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>„ციფრული სამყაროს მკვლევარები“</strong> — ინტერაქტიული საგანმანათლებლო პლატფორმა კომპიუტერულ ტექნოლოგიებში</p>
+    <p style="font-size:0.8rem; margin-top:0.35rem;">შექმნილია II–VI კლასების მოსწავლეებისთვის • მუშაობს ოფლაინ რეჟიმშიც</p>
+  </footer>
+
+  <!-- ========================================================================
+       აპლიკაციის მონაცემები და სრული JavaScript ლოგიკა
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. სასწავლო თემების მონაცემთა ბაზა (7 სრულფასოვანი თემა)
+       ======================================================================== */
+    const TOPICS_DATA = [
+      {
+        id: "paint",
+        number: 1,
+        title: "გრაფიკული რედაქტორი Paint",
+        interfaceImage: 'https://betawiki.net/images/archive/1/1e/20220225172429%21Windows11-Paint.png',
+        interfaceAlt: 'Microsoft Paint — Windows 11 სამუშაო ფანჯარა',
+        interfaceCaption: 'Paint-ის ხელსაწყოთა ზოლი, ფერების პალიტრა და სახატავი ტილო.',
+        shortDesc: "ისწავლე ციფრული ხატვა, ფუნჯებისა და გეომეტრიული ფიგურების გამოყენება, ფერების შერჩევა და ნახატის შენახვა.",
+        color: "#0284c7",
+        bgLight: "#e0f2fe",
+        svgIcon: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>`,
+        schemaSvg: `
+          <svg viewBox="0 0 560 210" width="100%" style="max-width:540px; border-radius:12px; background:#fff; border:1px solid #cbd5e1;">
+            <rect x="0" y="0" width="560" height="32" fill="#0284c7"/>
+            <text x="15" y="21" fill="#fff" font-size="13" font-weight="bold">Paint — სამუშაო ფანჯრის სქემა</text>
+            <rect x="0" y="32" width="560" height="58" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <rect x="12" y="40" width="110" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="22" y="58" fill="#0369a1" font-size="11" font-weight="bold">ინსტრუმენტები</text>
+            <text x="22" y="73" fill="#334155" font-size="10">ფანქარი, ჩასხმა, საშლელი</text>
+            <rect x="132" y="40" width="120" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="142" y="58" fill="#0369a1" font-size="11" font-weight="bold">ფიგურები (Shapes)</text>
+            <text x="142" y="73" fill="#334155" font-size="10">წრე, კვადრატი, სამკუთხედი</text>
+            <rect x="262" y="40" width="140" height="42" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+            <text x="272" y="58" fill="#0369a1" font-size="11" font-weight="bold">ფერების პალიტრა</text>
+            <circle cx="282" cy="72" r="6" fill="#ef4444"/><circle cx="300" cy="72" r="6" fill="#eab308"/><circle cx="318" cy="72" r="6" fill="#22c55e"/><circle cx="336" cy="72" r="6" fill="#3b82f6"/>
+            <rect x="412" y="40" width="135" height="42" rx="6" fill="#fef3c7" stroke="#d97706"/>
+            <text x="422" y="58" fill="#92400e" font-size="11" font-weight="bold">File → Save As</text>
+            <text x="422" y="73" fill="#78350f" font-size="10">შენახვა PNG / JPG</text>
+            <rect x="20" y="102" width="520" height="95" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-dasharray="4"/>
+            <text x="205" y="152" fill="#64748b" font-size="14" font-weight="bold">სახატავი ტილო (Canvas)</text>
+          </svg>`,
+        sections: [
+          {
+            heading: "1. პროგრამის დანიშნულება და ინტერფეისი",
+            steps: [
+              "Microsoft Paint არის მარტივი და მოსახერხებელი გრაფიკული რედაქტორი ნახატების შესაქმნელად და სურათების დასამუშავებლად.",
+              "ფანჯრის ზედა ნაწილში მდებარეობს ხელსაწყოთა ლენტი (Ribbon), სადაც თავმოყრილია ფუნჯები, ფიგურები და ფერები.",
+              "ცენტრში მოთავსებულია თეთრი სახატავი არე — ტილო (Canvas), რომლის ზომის შეცვლა კუთხეებში არსებული პატარა კვადრატების გაჭიმვით შეგიძლია."
+            ]
+          },
+          {
+            heading: "2. ხატვის ძირითადი ინსტრუმენტები (Tools)",
+            steps: [
+              "ფანქარი (Pencil): გამოიყენება თხელი, თავისუფალი ხაზების გასავლებად.",
+              "ფუნჯები (Brushes): საშუალებას გაძლევს აირჩიო სხვადასხვა ტექსტურა (აკვარელი, მარკერი, პასტელი) და შეცვალო სისქე (Size).",
+              "საშლელი (Eraser): შლის ნახატის ზედმეტ ნაწილებს. საშლელის გასადიდებლად დააჭირე კლავიატურაზე Ctrl და + ღილაკებს.",
+              "პიპეტი (Color Picker): იღებს ფერის ნიმუშს ნახატის ნებისმიერი წერტილიდან.",
+              "ლუპა (Magnifier): ადიდებს ნახატს წვრილი დეტალების ზუსტად დასახატად."
+            ]
+          },
+          {
+            heading: "3. გეომეტრიული ფიგურები და ჩასხმა",
+            steps: [
+              "Shapes ბლოკიდან აირჩიე მართკუთხედი, ოვალი, სამკუთხედი, ვარსკვლავი ან სწორი ხაზი.",
+              "იდეალურად თანაბარი წრის ან კვადრატის დასახატად, ხატვისას გეჭიროს Shift კლავიში.",
+              "ფერით შევსება (Fill with color — საღებავის ქილა): აირჩიე სასურველი ფერი Color 1-ში და დააწკაპუნე შეკრული ფიგურის შიგნით. ყურადღება: თუ ფიგურის კონტური გაწყვეტილია, საღებავი მთელ ტილოზე დაიღვრება!"
+            ]
+          },
+          {
+            heading: "4. ნახატის რედაქტირება და შენახვა",
+            steps: [
+              "შეცდომის დასაბრუნებლად გამოიყენე Undo (Ctrl + Z).",
+              "მონიშვნის ინსტრუმენტით (Select) შეგიძლია მონიშნო ნახატის ნაწილი, გადააადგილო, დააკოპირო (Ctrl + C / Ctrl + V) ან ამოჭრა (Crop).",
+              "შესანახად დააჭირე File → Save As, მიუთითე ფაილის სახელი და აირჩიე PNG ან JPEG ფორმატი."
+            ]
+          }
+        ],
+        terms: [
+          { term: "ტილო (Canvas)", def: "სამუშაო თეთრი სივრცე, სადაც იქმნება ნახატი." },
+          { term: "პალიტრა (Color Palette)", def: "ფერების ნაკრები, საიდანაც ვირჩევთ ძირითად (Color 1) და ფონის (Color 2) ფერებს." },
+          { term: "ჩასხმა (Fill with color)", def: "ინსტრუმენტი, რომელიც ერთი დაწკაპუნებით ავსებს შეკრულ არეს არჩეული ფერით." },
+          { term: "პიქსელი (Pixel)", def: "ციფრული გამოსახულების უმცირესი წერტილი." }
+        ],
+        practicalExample: "მაგალითი — „ზღაპრული სახლი“: დახატე კვადრატი (კედელი), ზემოდან დაადგი სამკუთხედი (სახურავი), დაამატე მართკუთხედი კარისთვის და წრეები ფანჯრებისთვის. შეამოწმე, რომ ხაზები შეერთებული იყოს და საღებავის ქილით გააფერადე!"
+      },
+      {
+        id: "paint3d",
+        number: 2,
+        title: "გრაფიკული რედაქტორი Paint 3D",
+        interfaceImage: 'https://images.techhive.com/images/article/2017/02/paint-3d-opening-view-cone-through-canvas-100706981-orig.jpg',
+        interfaceAlt: 'Microsoft Paint 3D — 3D ობიექტების სამუშაო გარემო',
+        interfaceCaption: '3D ობიექტების პანელი, სამუშაო სივრცე და ობიექტის მართვის სახელურები.',
+        shortDesc: "აღმოაჩინე სამგანზომილებიანი სამყარო: შექმენი 3D ფიგურები, აბრუნე ისინი სივრცეში და შეურჩიე ტექსტურები.",
+        color: "#7c3aed",
+        bgLight: "#ede9fe",
+        svgIcon: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+        schemaSvg: `
+          <svg viewBox="0 0 560 210" width="100%" style="max-width:540px; border-radius:12px; background:#fff; border:1px solid #cbd5e1;">
+            <rect x="0" y="0" width="560" height="32" fill="#7c3aed"/>
+            <text x="15" y="21" fill="#fff" font-size="13" font-weight="bold">Paint 3D — სამგანზომილებიანი სივრცე (X, Y, Z ღერძები)</text>
+            <rect x="30" y="55" width="180" height="120" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+            <text x="65" y="80" fill="#5b21b6" font-size="12" font-weight="bold">2D ბრტყელი ფიგურა</text>
+            <rect x="85" y="98" width="65" height="55" fill="#a78bfa" stroke="#5b21b6" stroke-width="2"/>
+            <text x="62" y="168" fill="#64748b" font-size="10">მხოლოდ სიგანე და სიმაღლე</text>
+            <rect x="250" y="55" width="280" height="120" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+            <text x="315" y="80" fill="#5b21b6" font-size="12" font-weight="bold">3D მოცულობითი ობიექტი</text>
+            <polygon points="340,105 385,90 425,105 380,120" fill="#c4b5fd" stroke="#5b21b6"/>
+            <polygon points="340,105 380,120 380,158 340,143" fill="#8b5cf6" stroke="#5b21b6"/>
+            <polygon points="380,120 425,105 425,143 380,158" fill="#6d28d9" stroke="#5b21b6"/>
+            <text x="295" y="168" fill="#64748b" font-size="10">სიგანე + სიმაღლე + სიღრმე (ბრუნვა 360°-ით)</text>
+          </svg>`,
+        sections: [
+          {
+            heading: "1. 2D და 3D გრაფიკის განსხვავება",
+            steps: [
+              "2D (ორგანზომილებიანი) გამოსახულება არის ბრტყელი — მას აქვს მხოლოდ სიგანე და სიმაღლე (როგორც ფურცელზე დახატული წრე).",
+              "3D (სამგანზომილებიანი) ობიექტს ემატება მესამე განზომილება — სიღრმე (მოცულობა). მისი დათვალიერება შესაძლებელია ყველა მხრიდან: წინიდან, უკნიდან, ზემოდან და გვერდიდან."
+            ]
+          },
+          {
+            heading: "2. სამგანზომილებიანი ფიგურების შექმნა",
+            steps: [
+              "ზედა მენიუში აირჩიე განყოფილება 3D Shapes.",
+              "3D objects ჯგუფში იპოვი მზა მოცულობით ფიგურებს: კუბს, სფეროს (ბურთს), ცილინდრს, კონუსსა და პირამიდას.",
+              "3D doodle ინსტრუმენტით შეგიძლია თავად დახატო კონტური, რომელსაც პროგრამა ავტომატურად აქცევს მოცულობით ფიგურად."
+            ]
+          },
+          {
+            heading: "3. ობიექტების გადაადგილება და ბრუნვა სივრცეში",
+            steps: [
+              "3D ობიექტზე დაწკაპუნებისას მის გარშემო ჩნდება ოთხი სპეციალური სახელური:",
+              "Z-ღერძზე ბრუნვა (წინა მხარეს): აბრუნებს ობიექტს საათის ისრის მიმართულებით.",
+              "X და Y ღერძებზე ბრუნვა: აბრუნებს ობიექტს წინ/უკან ან მარცხნივ/მარჯვნივ, რათა დაინახო მისი უკანა მხარე.",
+              "Z-ღერძზე გადაადგილება (წინ და უკან): საშუალებას გაძლევს ერთი ობიექტი მეორის წინ ან უკან მოათავსო (მაგალითად, ქუდი დაახურო თოვლის ბაბუას)."
+            ]
+          },
+          {
+            heading: "4. ფერები, მატერიალები და შენახვა",
+            steps: [
+              "ობიექტის მონიშვნის შემდეგ მარჯვენა პანელზე აირჩიე Edit color და შეარჩიე სასურველი ფერი.",
+              "Material (მატერიალი) განყოფილებაში შეგიძლია ობიექტს მიანიჭო გლუვი (Matte), პრიალა (Gloss) ან მეტალის (Polished metal) ზედაპირი.",
+              "Stickers განყოფილებიდან შეგიძლია 3D ფიგურას დააკრა თვალები, პირი ან ხისა და ქვის ტექსტურა.",
+              "შესანახად გახსენი Menu → Save As → 3D model (.glb ფორმატი) ან Paint 3D project, რომ მომავალში გააგრძელო რედაქტირება."
+            ]
+          }
+        ],
+        terms: [
+          { term: "3D მოდელი", def: "სამგანზომილებიანი ციფრული ობიექტი, რომელსაც აქვს სიგანე, სიმაღლე და სიღრმე." },
+          { term: "მატერიალი (Material)", def: "ზედაპირის თვისება (მაგ. პრიალა, გლუვი, მეტალის), რომელიც განსაზღვრავს როგორ აირეკლავს ობიექტი სინათლეს." },
+          { term: "სტიკერი (Sticker)", def: "ნახატი ან ტექსტურა, რომელიც ეკვრის 3D ობიექტის ზედაპირს და იმეორებს მის ფორმას." },
+          { term: "3D View", def: "ხედვის რეჟიმი, რომელიც გაძლევს საშუალებას კამერით შემოუარო შექმნილ სცენას." }
+        ],
+        practicalExample: "მაგალითი — „3D თოვლის ბაბუა“: შექმენი სამი სხვადასხვა ზომის თეთრი სფერო, დაალაგე ერთმანეთზე Z-ღერძის გამოყენებით, დაამატე ნარინჯისფერი კონუსი ცხვირად და სტიკერებით დააკარი თვალები."
+      },
+      {
+        id: "play",
+        number: 3,
+        title: "პროგრამა „ვსწავლობთ თამაშით“",
+        interfaceImage: 'https://buki.emis.ge/uploads/games/qartuli/tamashebi.png',
+        interfaceAlt: 'Buki — საგანმანათლებლო თამაშების მენიუ',
+        interfaceCaption: 'სასწავლო თამაშების არჩევის ეკრანი. ეს ილუსტრაცია აჩვენებს საგანმანათლებლო თამაშების მენიუს და არა ყველა ვერსიის ზუსტ ინტერფეისს.',
+        shortDesc: "შექმენი საკუთარი ანიმაციური ისტორიები, შეარჩიე გმირები, დაამატე დიალოგები და მოამზადე საგანმანათლებლო თამაშები.",
+        color: "#ea580c",
+        bgLight: "#ffedd5",
+        svgIcon: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>`,
+        schemaSvg: `
+          <svg viewBox="0 0 560 210" width="100%" style="max-width:540px; border-radius:12px; background:#fff; border:1px solid #cbd5e1;">
+            <rect x="0" y="0" width="560" height="32" fill="#ea580c"/>
+            <text x="15" y="21" fill="#fff" font-size="13" font-weight="bold">„ვსწავლობთ თამაშით“ — სცენის აგების სტრუქტურა</text>
+            <rect x="18" y="45" width="145" height="145" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+            <text x="32" y="68" fill="#9a3412" font-size="11" font-weight="bold">ბიბლიოთეკა</text>
+            <text x="32" y="90" fill="#475569" font-size="10">• ფონები (ტყე, ქალაქი)</text>
+            <text x="32" y="110" fill="#475569" font-size="10">• პერსონაჟები</text>
+            <text x="32" y="130" fill="#475569" font-size="10">• ცხოველები და საგნები</text>
+            <text x="32" y="150" fill="#475569" font-size="10">• სასაუბრო ღრუბლები</text>
+            <rect x="178" y="45" width="364" height="145" rx="8" fill="#fefce8" stroke="#ca8a04"/>
+            <text x="295" y="70" fill="#854d0e" font-size="12" font-weight="bold">სათამაშო სცენა (ეპიზოდი 1)</text>
+            <rect x="220" y="88" width="130" height="34" rx="10" fill="#ffffff" stroke="#ea580c"/>
+            <text x="232" y="109" fill="#0f172a" font-size="10">„გამარჯობა! რამდენია 5+3?“</text>
+            <circle cx="265" cy="150" r="18" fill="#fb923c"/>
+            <text x="256" y="154" fill="#fff" font-size="10" font-weight="bold">გმირი</text>
+            <rect x="410" y="135" width="90" height="32" rx="6" fill="#22c55e"/>
+            <text x="424" y="155" fill="#fff" font-size="10" font-weight="bold">პასუხი: 8</text>
+          </svg>`,
+        sections: [
+          {
+            heading: "1. პროგრამის დანიშნულება",
+            steps: [
+              "„ვსწავლობთ თამაშით“ არის სპეციალური ქართული საგანმანათლებლო პროგრამა, რომელიც ეხმარება მოსწავლეებს შექმნან ციფრული მოთხრობები, ილუსტრირებული სცენები და მარტივი შემეცნებითი თამაშები.",
+              "პროგრამა აერთიანებს ვიზუალურ ხელოვნებას, ლოგიკურ აზროვნებასა და თხრობის უნარებს."
+            ]
+          },
+          {
+            heading: "2. ინტერფეისის გაცნობა",
+            steps: [
+              "სამუშაო სცენა: ეკრანის მთავარი ნაწილი, სადაც განთავსდება ფონი და პერსონაჟები.",
+              "ობიექტების ბიბლიოთეკა: დაყოფილია კატეგორიებად — გარემო (ფონები), ადამიანები, ცხოველები, მცენარეები, ტრანსპორტი და სასკოლო ნივთები.",
+              "სცენების (გვერდების) პანელი: საშუალებას გაძლევს დაამატო ახალი სცენა (ეპიზოდი), რათა შექმნა მრავალსერიიანი ამბავი."
+            ]
+          },
+          {
+            heading: "3. ინტერაქტიული დავალებებისა და თამაშების შექმნა",
+            steps: [
+              "აირჩიე ფონი (მაგალითად: საკლასო ოთახი, ტყე ან კოსმოსი).",
+              "გადმოიტანე პერსონაჟები სცენაზე, შეუცვალე ზომა, მოაბრუნე სასურველ მხარეს და შეურჩიე ემოცია/პოზა.",
+              "დაამატე ტექსტური ველი ან სასაუბრო ღრუბელი (Speech Bubble), სადაც გმირი სვამს კითხვას ან ხსნის დავალების პირობას.",
+              "გამოიყენე ხმის ჩაწერის ან აუდიო ეფექტების ფუნქცია, რომ სცენა უფრო ცოცხალი გახდეს."
+            ]
+          },
+          {
+            heading: "4. ნამუშევრის შენახვა და წარდგენა",
+            steps: [
+              "შექმნილი პროექტი შეინახე კომპიუტერში სპეციალურ საქაღალდეში, რათა შეძლო მისი გახსნა და კლასის წინაშე პრეზენტაცია.",
+              "წარდგენისას სცენების თანმიმდევრული გადართვით აჩვენე თანაკლასელებს შენი ინტერაქტიული ამბავი ან ვიქტორინა."
+            ]
+          }
+        ],
+        terms: [
+          { term: "სცენა (Scene)", def: "ამბის ან თამაშის ერთი კონკრეტული ეპიზოდი თავისი ფონითა და პერსონაჟებით." },
+          { term: "სასაუბრო ღრუბელი", def: "გრაფიკული ელემენტი, რომელშიც იწერება პერსონაჟის ნათქვამი ან კითხვა." },
+          { term: "ობიექტების ბიბლიოთეკა", def: "მზა ილუსტრაციების კოლექცია, რომლის გამოყენებაც შეგიძლია სცენის ასაწყობად." },
+          { term: "სცენარი", def: "წინასწარ მოფიქრებული გეგმა, თუ რა ხდება თითოეულ სცენაში." }
+        ],
+        practicalExample: "მაგალითი — „ტყის გამოცანა“: პირველ სცენაზე დათვი ეკითხება ბავშვებს, რომელი წელიწადის დროა, როცა ფოთლები ყვითლდება. მეორე სცენაზე ჩნდება სწორი პასუხი („შემოდგომა“) და მხიარული ცხოველები."
+      },
+      {
+        id: "word",
+        number: 4,
+        title: "ტექსტური რედაქტორი Microsoft Word",
+        interfaceImage: 'https://openstax.org/apps/image-cdn/v1/f%3Dwebp/apps/archive/20260105.231123/resources/7d698a5f11a1e3aa75319d47d3efb15e9e0024e4',
+        interfaceAlt: 'Microsoft Word — Insert ჩანართი',
+        interfaceCaption: 'Word-ის Insert ჩანართის რეალური ინტერფეისის ფრაგმენტი.',
+        shortDesc: "ისწავლე ტექსტის გამართულად აკრეფა, შრიფტისა და აბზაცის ფორმატირება, სიების შექმნა და სურათების ჩასმა.",
+        color: "#1d4ed8",
+        bgLight: "#dbeafe",
+        svgIcon: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>`,
+        schemaSvg: `
+          <svg viewBox="0 0 560 210" width="100%" style="max-width:540px; border-radius:12px; background:#fff; border:1px solid #cbd5e1;">
+            <rect x="0" y="0" width="560" height="32" fill="#1d4ed8"/>
+            <text x="15" y="21" fill="#fff" font-size="13" font-weight="bold">Microsoft Word — ტექსტის ფორმატირების პანელი (Home)</text>
+            <rect x="15" y="42" width="530" height="46" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="28" y="62" fill="#1e3a8a" font-size="11" font-weight="bold">შრიფტი (Font): Sylfaen | 14pt | [ B ] მუქი  [ I ] დახრილი  [ U ] ხაზგასმული</text>
+            <text x="28" y="79" fill="#1e3a8a" font-size="11" font-weight="bold">აბზაცი (Paragraph): მარცხნივ • ცენტრში • მარჯვნივ | სიები (Bullets / Numbering)</text>
+            <rect x="75" y="100" width="410" height="98" rx="4" fill="#ffffff" stroke="#94a3b8"/>
+            <text x="215" y="122" fill="#0f172a" font-size="13" font-weight="bold">დოკუმენტის სათაური</text>
+            <line x1="95" y1="136" x2="465" y2="136" stroke="#cbd5e1" stroke-width="3"/>
+            <line x1="95" y1="148" x2="440" y2="148" stroke="#cbd5e1" stroke-width="3"/>
+            <rect x="360" y="156" width="100" height="32" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+            <text x="385" y="176" fill="#1d4ed8" font-size="10" font-weight="bold">სურათი</text>
+          </svg>`,
+        sections: [
+          {
+            heading: "1. ტექსტის აკრეფა და კლავიატურის წესები",
+            steps: [
+              "ქართული ენის ჩასართავად გამოიყენე ენის პანელი ან კომბინაცია Alt + Shift (ან Win + Space).",
+              "ქართული ასოების (ჭ, ღ, თ, შ, ჟ, ძ, ჩ) ასაკრეფად გამოიყენე Shift + შესაბამისი კლავიში.",
+              "ახალ აბზაცზე გადასასვლელად დააჭირე Enter-ს, სიტყვებს შორის დაშორებისთვის — Space-ს (მხოლოდ ერთხელ!), ხოლო მარცხნივ მდებარე სიმბოლოს წასაშლელად — Backspace-ს."
+            ]
+          },
+          {
+            heading: "2. შრიფტისა და აბზაცის ფორმატირება",
+            steps: [
+              "ნებისმიერი ცვლილების წინ აუცილებლად მონიშნე (გაამუქე მაუსით) ტექსტის სასურველი ნაწილი.",
+              "Home ჩანართში შეარჩიე ქართული შრიფტი (მაგ. Sylfaen) და ტექსტის ზომა (სათაურისთვის 16–20, ძირითადი ტექსტისთვის 12–14).",
+              "გამოიყენე ღილაკები: B (Bold — გამუქება), I (Italic — დახრა), U (Underline — ხაზგასმა) და A (Font Color — ტექსტის ფერი).",
+              "აბზაცის სწორება: სათაური გაასწორე ცენტრში (Center), ხოლო ძირითადი ტექსტი — მარცხნივ (Align Left) ან ორივე კიდეზე (Justify)."
+            ]
+          },
+          {
+            heading: "3. სათაურები, სიები და სურათების ჩასმა",
+            steps: [
+              "ჩამონათვალის შესაქმნელად გამოიყენე მარკირებული სია (Bullets — წერტილებით) ან დანომრილი სია (Numbering — 1, 2, 3).",
+              "სურათის ჩასასმელად გადადი Insert → Pictures → This Device და აირჩიე სასურველი ფოტო.",
+              "სურათის თავისუფლად გადასაადგილებლად დააწკაპუნე მასზე, აირჩიე Wrap Text → Square ან Tight."
+            ]
+          },
+          {
+            heading: "4. დოკუმენტის შენახვა (.docx)",
+            steps: [
+              "დააჭირე File → Save As (ან სწრაფი შენახვისთვის Ctrl + S).",
+              "მიუთითე ფაილის გასაგები სახელი და შეინახე Word Document (*.docx) ფორმატში."
+            ]
+          }
+        ],
+        terms: [
+          { term: "კურსორი (Cursor)", def: "მოციმციმე ვერტიკალური ხაზი ფურცელზე, რომელიც გვიჩვენებს, სად დაიწერება შემდეგი ასო." },
+          { term: "ფორმატირება", def: "ტექსტის გარეგნული იერსახის შეცვლა (შრიფტი, ზომა, ფერი, სწორება)." },
+          { term: "აბზაცი (Paragraph)", def: "ტექსტის მონაკვეთი, რომელიც იწყება ახალი ხაზიდან და სრულდება Enter კლავიშზე დაჭერით." },
+          { term: "Wrap Text", def: "ფუნქცია, რომელიც განსაზღვრავს, როგორ შემოერტყას ტექსტი ჩასმულ სურათს." }
+        ],
+        practicalExample: "მაგალითი — „ჩემი საყვარელი ცხოველი“: დაწერე სათაური ცენტრში 18 ზომის მუქი შრიფტით, ქვემოთ აღწერე ცხოველი 2 აბზაცად, დაამატე 3-პუნქტიანი სია მისი თვისებების შესახებ და ჩასვი შესაბამისი ფოტო."
+      },
+      {
+        id: "excel",
+        number: 5,
+        title: "ელექტრონული ცხრილები Microsoft Excel",
+        interfaceImage: 'https://openstax.org/apps/image-cdn/v1/f%3Dwebp/apps/archive/20260105.231123/resources/7d698a5f11a1e3aa75319d47d3efb15e9e0024e4',
+        interfaceAlt: 'Microsoft Excel — Insert ჩანართი',
+        interfaceCaption: 'Excel-ის Insert ჩანართის რეალური ინტერფეისის ფრაგმენტი.',
+        shortDesc: "შეისწავლე ცხრილებთან მუშაობა, უჯრების მისამართები, მარტივი ფორმულები (=SUM, =AVERAGE) და დიაგრამების აგება.",
+        color: "#059669",
+        bgLight: "#d1fae5",
+        svgIcon: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>`,
+        schemaSvg: `
+          <svg viewBox="0 0 560 210" width="100%" style="max-width:540px; border-radius:12px; background:#fff; border:1px solid #cbd5e1;">
+            <rect x="0" y="0" width="560" height="32" fill="#059669"/>
+            <text x="15" y="21" fill="#fff" font-size="13" font-weight="bold">Microsoft Excel — უჯრები, ფორმულა და დიაგრამა</text>
+            <rect x="20" y="48" width="290" height="140" fill="#fff" stroke="#94a3b8"/>
+            <rect x="20" y="48" width="50" height="26" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <rect x="70" y="48" width="120" height="26" fill="#f1f5f9" stroke="#cbd5e1"/><text x="125" y="65" fill="#0f172a" font-size="11" font-weight="bold">A</text>
+            <rect x="190" y="48" width="120" height="26" fill="#f1f5f9" stroke="#cbd5e1"/><text x="245" y="65" fill="#0f172a" font-size="11" font-weight="bold">B</text>
+            <rect x="20" y="74" width="50" height="28" fill="#f1f5f9" stroke="#cbd5e1"/><text x="41" y="92" fill="#0f172a" font-size="11" font-weight="bold">1</text>
+            <rect x="70" y="74" width="120" height="28" fill="#fff" stroke="#cbd5e1"/><text x="80" y="92" fill="#334155" font-size="11">ვაშლი</text>
+            <rect x="190" y="74" width="120" height="28" fill="#fff" stroke="#cbd5e1"/><text x="240" y="92" fill="#334155" font-size="11">12</text>
+            <rect x="20" y="102" width="50" height="28" fill="#f1f5f9" stroke="#cbd5e1"/><text x="41" y="120" fill="#0f172a" font-size="11" font-weight="bold">2</text>
+            <rect x="70" y="102" width="120" height="28" fill="#fff" stroke="#cbd5e1"/><text x="80" y="120" fill="#334155" font-size="11">მსხალი</text>
+            <rect x="190" y="102" width="120" height="28" fill="#fff" stroke="#cbd5e1"/><text x="240" y="120" fill="#334155" font-size="11">8</text>
+            <rect x="20" y="130" width="50" height="28" fill="#f1f5f9" stroke="#cbd5e1"/><text x="41" y="148" fill="#0f172a" font-size="11" font-weight="bold">3</text>
+            <rect x="70" y="130" width="120" height="28" fill="#ecfdf5" stroke="#059669"/><text x="80" y="148" fill="#065f46" font-size="11" font-weight="bold">ჯამი:</text>
+            <rect x="190" y="130" width="120" height="28" fill="#ecfdf5" stroke="#059669"/><text x="200" y="148" fill="#065f46" font-size="10" font-weight="bold">=SUM(B1:B2) → 20</text>
+            <rect x="330" y="48" width="210" height="140" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="380" y="68" fill="#0f172a" font-size="11" font-weight="bold">სვეტოვანი დიაგრამა</text>
+            <rect x="375" y="95" width="35" height="75" fill="#059669"/>
+            <rect x="445" y="120" width="35" height="50" fill="#34d399"/>
+            <text x="378" y="182" fill="#475569" font-size="9">ვაშლი</text>
+            <text x="445" y="182" fill="#475569" font-size="9">მსხალი</text>
+          </svg>`,
+        sections: [
+          {
+            heading: "1. სამუშაო წიგნი, ფურცელი, უჯრები, სვეტები და სტრიქონები",
+            steps: [
+              "Excel-ის ფაილს ეწოდება სამუშაო წიგნი (Workbook), რომელიც შედგება სამუშაო ფურცლებისგან (Sheet1, Sheet2...).",
+              "ცხრილი შედგება ვერტიკალური სვეტებისგან (აღინიშნება ლათინური ასოებით: A, B, C...) და ჰორიზონტალური სტრიქონებისგან (აღინიშნება რიცხვებით: 1, 2, 3...).",
+              "სვეტისა და სტრიქონის გადაკვეთას ეწოდება უჯრა (Cell). თითოეულ უჯრას აქვს უნიკალური მისამართი — მაგალითად, B3 ნიშნავს B სვეტისა და მე-3 სტრიქონის კვეთას."
+            ]
+          },
+          {
+            heading: "2. მონაცემების შეტანა და ფორმატირება",
+            steps: [
+              "დააწკაპუნე სასურველ უჯრაზე, აკრიფე ტექსტი ან რიცხვი და დაადასტურე Enter კლავიშით.",
+              "ცხრილის გასალამაზებლად მონიშნე უჯრები და გამოიყენე საზღვრები (Borders) და უჯრის ფონის ფერი (Fill Color)."
+            ]
+          },
+          {
+            heading: "3. მარტივი ფორმულები და ფუნქციები (SUM, AVERAGE)",
+            steps: [
+              "დაიმახსოვრე მთავარი წესი: Excel-ში ნებისმიერი ფორმულა აუცილებლად იწყება ტოლობის ნიშნით (=)!",
+              "მარტივი გამოთვლა: =A1+B1 შეკრებს A1 და B1 უჯრებში ჩაწერილ რიცხვებს.",
+              "ფუნქცია SUM (ჯამი): =SUM(B2:B6) ავტომატურად ითვლის B2-დან B6-მდე ყველა უჯრის ჯამს.",
+              "ფუნქცია AVERAGE (საშუალო არითმეტიკული): =AVERAGE(B2:B6) ითვლის მონიშნული რიცხვების საშუალო მნიშვნელობას."
+            ]
+          },
+          {
+            heading: "4. დიაგრამების შექმნა (Charts)",
+            steps: [
+              "მონიშნე ცხრილის მონაცემები (მაგალითად, ხილის დასახელებები და რაოდენობები).",
+              "გადადი Insert ჩანართში, აირჩიე Charts ჯგუფი და მიუთითე სვეტოვანი (Column) ან წრიული (Pie) დიაგრამა.",
+              "დიაგრამა ავტომატურად აიგება და ცხრილში რიცხვის შეცვლისას ისიც განახლდება."
+            ]
+          }
+        ],
+        terms: [
+          { term: "უჯრა (Cell)", def: "სვეტისა და სტრიქონის გადაკვეთის ადგილი, სადაც იწერება მონაცემი (მაგ. C4)." },
+          { term: "ფორმულა", def: "ტოლობის ნიშნით (=) დაწყებული ჩანაწერი, რომელიც ასრულებს მათემატიკურ გამოთვლას." },
+          { term: "დიაპაზონი (Range)", def: "მონიშნული უჯრების ჯგუფი, მაგალითად A1:A10 (A1-დან A10-ის ჩათვლით)." },
+          { term: "დიაგრამა (Chart)", def: "რიცხვითი მონაცემების თვალსაჩინო გრაფიკული გამოსახულება." }
+        ],
+        practicalExample: "მაგალითი — „კვირის ხარჯების ცხრილი“: A სვეტში ჩამოწერე კვირის დღეები, B სვეტში — დახარჯული თანხა, ბოლო უჯრაში კი ჩაწერე =SUM(B2:B8) მთლიანი კვირის ხარჯის გასაგებად."
+      },
+      {
+        id: "ppt",
+        number: 6,
+        title: "საპრეზენტაციო პროგრამა Microsoft PowerPoint",
+        interfaceImage: 'https://openstax.org/apps/image-cdn/v1/f%3Dwebp/apps/archive/20260105.231123/resources/7d698a5f11a1e3aa75319d47d3efb15e9e0024e4',
+        interfaceAlt: 'Microsoft PowerPoint — Insert ჩანართი',
+        interfaceCaption: 'PowerPoint-ის Insert ჩანართის რეალური ინტერფეისის ფრაგმენტი.',
+        shortDesc: "შექმენი შთამბეჭდავი სლაიდები, დაამატე სურათები, შეარჩიე დიზაინი და გამოიყენე ანიმაციები აუდიტორიის წინაშე წარსადგენად.",
+        color: "#dc2626",
+        bgLight: "#fee2e2",
+        svgIcon: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><path d="M8 10h8"/><path d="M8 13h5"/></svg>`,
+        schemaSvg: `
+          <svg viewBox="0 0 560 210" width="100%" style="max-width:540px; border-radius:12px; background:#fff; border:1px solid #cbd5e1;">
+            <rect x="0" y="0" width="560" height="32" fill="#dc2626"/>
+            <text x="15" y="21" fill="#fff" font-size="13" font-weight="bold">Microsoft PowerPoint — პრეზენტაციის სტრუქტურა</text>
+            <rect x="15" y="45" width="110" height="145" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+            <rect x="25" y="55" width="90" height="36" rx="4" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="45" y="77" fill="#dc2626" font-size="10" font-weight="bold">სლაიდი 1</text>
+            <rect x="25" y="100" width="90" height="36" rx="4" fill="#fff" stroke="#cbd5e1"/><text x="45" y="122" fill="#64748b" font-size="10">სლაიდი 2</text>
+            <rect x="25" y="145" width="90" height="36" rx="4" fill="#fff" stroke="#cbd5e1"/><text x="45" y="167" fill="#64748b" font-size="10">სლაიდი 3</text>
+            <rect x="140" y="45" width="405" height="145" rx="8" fill="#fff" stroke="#94a3b8"/>
+            <text x="235" y="95" fill="#0f172a" font-size="16" font-weight="bold">პრეზენტაციის მთავარი სათაური</text>
+            <text x="250" y="120" fill="#64748b" font-size="12">ავტორი: მოსწავლის სახელი და გვარი</text>
+            <rect x="440" y="152" width="90" height="26" rx="6" fill="#dc2626"/>
+            <text x="456" y="169" fill="#fff" font-size="10" font-weight="bold">ჩვენება (F5)</text>
+          </svg>`,
+        sections: [
+          {
+            heading: "1. პრეზენტაციის შექმნა და სლაიდების განლაგება",
+            steps: [
+              "პრეზენტაცია შედგება ცალკეული გვერდებისგან, რომლებსაც სლაიდები (Slides) ეწოდება.",
+              "პირველი სლაიდი ყოველთვის არის სატიტულო (Title Slide) — მასზე იწერება თემის სათაური და ავტორის სახელი.",
+              "ახალი სლაიდის დასამატებლად დააჭირე Home → New Slide, ხოლო სლაიდის სტრუქტურის (მაგ. სათაური და ორი სვეტი) შესაცვლელად გამოიყენე Layout."
+            ]
+          },
+          {
+            heading: "2. ტექსტისა და გამოსახულებების ჩასმა",
+            steps: [
+              "სლაიდზე არ დაწერო გრძელი აბზაცები — გამოიყენე მოკლე, მკაფიო ფრაზები და ჩამონათვალი.",
+              "სურათის ან ფიგურის დასამატებლად გამოიყენე Insert → Pictures ან Insert → Shapes.",
+              "ტექსტის ზომა უნდა იყოს საკმარისად დიდი (მინიმუმ 24pt), რომ ბოლო მერხიდანაც კარგად იკითხებოდეს."
+            ]
+          },
+          {
+            heading: "3. დიზაინი, გადასვლები და ანიმაციები",
+            steps: [
+              "Design ჩანართიდან შეგიძლია აირჩიო მზა თემა (Theme), რომელიც ყველა სლაიდს ერთიან, ლამაზ ფერებსა და ფონს მიანიჭებს.",
+              "Transitions (გადასვლები): ეფექტი, რომლითაც ერთი სლაიდი ცვლის მეორეს.",
+              "Animations (ანიმაციები): ეფექტი, რომლითაც სლაიდზე ჩნდება კონკრეტული ტექსტი ან სურათი."
+            ]
+          },
+          {
+            heading: "4. პრეზენტაციის ჩვენება (Slide Show)",
+            steps: [
+              "სრულ ეკრანზე ჩვენების დასაწყებად დააჭირე F5 კლავიშს ან ქვედა პანელზე არსებულ Slide Show ღილაკს.",
+              "სლაიდებს შორის გადასასვლელად გამოიყენე კლავიატურის ისრები (→ / ←) ან მაუსის დაწკაპუნება, ხოლო ჩვენებიდან გამოსასვლელად — Esc ღილაკი."
+            ]
+          }
+        ],
+        terms: [
+          { term: "სლაიდი (Slide)", def: "პრეზენტაციის ერთი ცალკეული გვერდი/ეკრანი." },
+          { term: "განლაგება (Layout)", def: "სლაიდზე სათაურის, ტექსტისა და სურათების განთავსების მზა სქემა." },
+          { term: "გადასვლა (Transition)", def: "ვიზუალური ეფექტი ერთი სლაიდიდან მეორე სლაიდზე გადასვლისას." },
+          { term: "ანიმაცია (Animation)", def: "სლაიდზე მდებარე ცალკეული ობიექტის მოძრაობის ან გამოჩენის ეფექტი." }
+        ],
+        practicalExample: "მაგალითი — „მზის სისტემის პლანეტები“: შექმენი 4-სლაიდიანი პრეზენტაცია: 1) სათაური და ავტორი; 2) რა არის მზის სისტემა; 3) დედამიწა და მარსი (სურათებით); 4) საინტერესო ფაქტები."
+      },
+      {
+        id: "scratch",
+        number: 7,
+        title: "ვიზუალური პროგრამირების გარემო Scratch",
+        shortDesc: "შექმენი ანიმაციები, ინტერაქტიული ისტორიები და თამაშები ფერადი პროგრამული ბლოკების შეერთებით.",
+        color: "#16a34a",
+        bgLight: "#dcfce7",
+        interfaceImage: "https://commons.wikimedia.org/wiki/Special:FilePath/Scratch_3.0_editor.png?width=1400",
+        interfaceAlt: "Scratch 3.0 პროგრამირების რედაქტორის სამუშაო ფანჯარა",
+        interfaceCaption: "Scratch 3.0-ის რეალური სამუშაო გარემო: ბლოკების პალიტრა, კოდის აწყობის არე, სცენა და სპრაიტების სია.",
+        svgIcon: `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8h5v3H7zM12 13h5v3h-5zM12 9l2 2M10 13l2-2"/></svg>`,
+        schemaSvg: `<svg viewBox="0 0 560 220" width="100%" style="max-width:540px;border-radius:12px;background:#fff;border:1px solid #cbd5e1"><rect width="150" height="220" fill="#f1f5f9"/><rect x="0" y="0" width="150" height="34" fill="#16a34a"/><text x="12" y="22" fill="white" font-size="13" font-weight="bold">ბლოკები</text><rect x="12" y="48" width="125" height="28" rx="8" fill="#3b82f6"/><text x="20" y="66" fill="white" font-size="11">მოძრაობა</text><rect x="12" y="84" width="125" height="28" rx="8" fill="#a855f7"/><text x="20" y="102" fill="white" font-size="11">გარეგნობა</text><rect x="12" y="120" width="125" height="28" rx="8" fill="#eab308"/><text x="20" y="138" fill="white" font-size="11">მოვლენები</text><rect x="160" y="0" width="230" height="220" fill="#fff" stroke="#cbd5e1"/><text x="176" y="22" fill="#334155" font-size="12" font-weight="bold">კოდის აწყობის არე</text><rect x="180" y="42" width="150" height="28" rx="12" fill="#eab308"/><text x="190" y="60" fill="#422006" font-size="11">როცა მწვანე დროშას დააჭერ</text><rect x="195" y="74" width="120" height="28" rx="12" fill="#3b82f6"/><text x="207" y="92" fill="white" font-size="11">10 ნაბიჯით გადაადგილდი</text><rect x="390" y="0" width="170" height="145" fill="#e0f2fe" stroke="#cbd5e1"/><text x="405" y="22" fill="#0369a1" font-size="12" font-weight="bold">სცენა (Stage)</text><circle cx="475" cy="83" r="24" fill="#f59e0b"/><circle cx="466" cy="78" r="3" fill="#111827"/><circle cx="484" cy="78" r="3" fill="#111827"/><path d="M466 93q9 8 18 0" stroke="#111827" fill="none" stroke-width="2"/><rect x="390" y="150" width="170" height="70" fill="#f8fafc" stroke="#cbd5e1"/><text x="405" y="173" fill="#334155" font-size="11">სპრაიტები და ფონი</text><text x="405" y="192" fill="#64748b" font-size="10">ობიექტების სია</text></svg>`,
+        sections: [
+          { heading: "1. რა არის Scratch?", steps: ["Scratch არის ვიზუალური პროგრამირების გარემო, სადაც პროგრამა ტექსტური კოდის ნაცვლად ფერადი ბლოკების შეერთებით იქმნება.", "მისი საშუალებით შესაძლებელია ანიმაციების, თამაშებისა და ინტერაქტიული ისტორიების შექმნა.", "პროექტის შესაქმნელად გახსენი https://scratch.mit.edu და აირჩიე Create (შექმნა)."] },
+          { heading: "2. სამუშაო გარემოს ძირითადი ნაწილები", steps: ["ბლოკების პალიტრა (Blocks Palette) — მარცხენა მხარესაა; აქ განთავსებულია ბრძანებების ფერადი კატეგორიები: მოძრაობა, გარეგნობა, ხმა, მოვლენები, მართვა, შეგრძნება, ოპერატორები და ცვლადები.", "კოდის აწყობის არე (Code Area) — შუაშია; აქ გადაათრიე და შეაერთე ბლოკები.", "სცენა (Stage) — მარჯვენა მხარესაა; აქ ჩანს, როგორ სრულდება პროგრამა.", "სპრაიტი (Sprite) — პერსონაჟი ან ობიექტი, რომელსაც პროგრამული ბრძანებებით მართავ. სპრაიტების სია სცენის ქვემოთ მდებარეობს.", "კოსტიუმები (Costumes) და ხმები (Sounds) ჩანართებით შეგიძლია შეცვალო პერსონაჟის გარეგნობა და დაამატო ხმოვანი ეფექტები."] },
+          { heading: "3. როგორ მუშაობს პროგრამული ბლოკები?", steps: ["მოვლენის ბლოკი იწყებს მოქმედებას, მაგალითად: „როცა მწვანე დროშას დააჭერ“.", "მოძრაობის ბლოკები ცვლის სპრაიტის მდებარეობას ან მიმართულებას.", "გარეგნობის ბლოკები აჩვენებს ტექსტს, ცვლის კოსტიუმს ან ზომას.", "მართვის ბლოკები (Control) საშუალებას იძლევა გამოიყენო გამეორება (Repeat), მუდმივი ციკლი (Forever) და პირობა (If).", "ბლოკები ერთმანეთს ფორმის მიხედვით ებმის; ასე იქმნება ბრძანებების თანმიმდევრობა — ალგორითმი."] },
+          { heading: "4. პირველი პროგრამის შექმნა", steps: ["აირჩიე სპრაიტი და გახსენი Code ჩანართი.", "Events კატეგორიიდან გადაიტანე ბლოკი „როცა მწვანე დროშას დააჭერ“.", "Motion კატეგორიიდან მიამაგრე „10 ნაბიჯით გადაადგილდი“.", "Looks კატეგორიიდან დაამატე „გამარჯობა! თქვი 2 წამის განმავლობაში“.", "დააჭირე მწვანე დროშას და დააკვირდი სცენაზე შედეგს. შეცვალე ნაბიჯების რაოდენობა და ხელახლა გაუშვი პროგრამა."] },
+          { heading: "5. პროექტის შენახვა და გაზიარება", steps: ["პროექტს ზედა ნაწილში შეუცვალე სახელი.", "შესვლის გარეშე შექმნილი პროექტის ჩამოსატვირთად გამოიყენე File → Save to your computer (თუ ეს ოფცია ხელმისაწვდომია შენს ვერსიაში).", "ანგარიშით მუშაობისას პროექტის გაზიარებამდე გადაამოწმე, რომ მასში არ არის პირადი ინფორმაცია.", "სხვა მოსწავლის პროექტის გამოყენებისას მიუთითე ავტორი და დაიცავი Scratch-ის საზოგადოების წესები."] }
+        ],
+        terms: [
+          { term: "სპრაიტი (Sprite)", def: "პერსონაჟი ან ობიექტი, რომელსაც პროგრამის ბლოკებით ვმართავთ." },
+          { term: "სცენა (Stage)", def: "არე, სადაც პროექტის მოქმედება და ანიმაცია ჩანს." },
+          { term: "ბლოკი (Block)", def: "ბრძანება ან პროგრამული კონსტრუქცია, რომელსაც სხვა ბლოკებს ვუერთებთ." },
+          { term: "ალგორითმი", def: "მოქმედებების ზუსტად განსაზღვრული თანმიმდევრობა პრობლემის გადასაჭრელად." },
+          { term: "ციკლი (Loop)", def: "კონსტრუქცია, რომელიც ერთ ან რამდენიმე მოქმედებას იმეორებს." },
+          { term: "მოვლენა (Event)", def: "მოქმედება ან სიგნალი, რომელიც პროგრამის შესრულებას იწყებს." }
+        ],
+        practicalExample: "პროექტი — „მოძრავი პერსონაჟი“: შექმენი პროგრამა, სადაც მწვანე დროშაზე დაჭერისას პერსონაჟი გადაადგილდება 10 ნაბიჯით, ამბობს „გამარჯობა!“ და შემდეგ ბრუნდება საწყის პოზიციაზე. დაამატე ფონი და მეორე სპრაიტი, რომელსაც განსხვავებული მოქმედება ექნება."
+      }
+    ];
+
+    /* ========================================================================
+       2. ინტერაქტიული ქვიზების მონაცემთა ბაზა (7 თემა × ქვიზები)
+       ფორმატები: single, multiple, boolean, matching, situational
+       ======================================================================== */
+    const QUIZZES_DATA = {
+      paint: [
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი ინსტრუმენტი გამოიყენება Paint-ში შეკრული ფიგურის შიგნით ერთი დაწკაპუნებით ფერის ჩასასხმელად?",
+          options: ["ფანქარი (Pencil)", "საღებავის ქილა (Fill with color)", "საშლელი (Eraser)", "ლუპა (Magnifier)"],
+          correct: 1,
+          explanation: "Fill with color (საღებავის ქილა) ავსებს მთელ შეკრულ სივრცეს არჩეული ფერით."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: თუ გეომეტრიული ფიგურის კონტური ბოლომდე შეკრული არ არის, საღებავის ჩასხმისას ფერი მთელ სახატავ ტილოზე დაიღვრება.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! Paint-ში ჩასხმის ინსტრუმენტი ავსებს ყველა იმ პიქსელს, რომელიც შეკრული კონტურით არ არის შემოსაზღვრული."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი კლავიში უნდა გვეჭიროს ხატვისას, რომ ოვალის ინსტრუმენტით იდეალურად თანაბარი წრე დავხატოთ?",
+          options: ["Enter", "Shift", "Space", "Tab"],
+          correct: 1,
+          explanation: "Shift კლავიშზე დაჭერით ოვალი იქცევა ზუსტ წრედ, ხოლო მართკუთხედი — ზუსტ კვადრატად."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "მონიშნე Paint-ის ხატვის ძირითადი ინსტრუმენტები (აირჩიე 3 სწორი პასუხი):",
+          options: ["ფანქარი (Pencil)", "ფუნჯები (Brushes)", "ელექტრონული ცხრილი", "საშლელი (Eraser)"],
+          correct: [0, 1, 3],
+          explanation: "ფანქარი, ფუნჯები და საშლელი Paint-ის ძირითადი სახატავი ინსტრუმენტებია."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "ნიკამ დახატა ყვავილი და სურს ზუსტად იგივე მწვანე ფერი გამოიყენოს ფოთლისთვის, რაც ბალახზე გამოიყენა, მაგრამ აღარ ახსოვს რომელი მწვანე აირჩია. რომელი ინსტრუმენტი დაეხმარება მას?",
+          options: ["პიპეტი (Color Picker)", "საშლელი (Eraser)", "ტექსტის ინსტრუმენტი (Text)", "ამოჭრა (Crop)"],
+          correct: 0,
+          explanation: "პიპეტი (Color Picker) საშუალებას გვაძლევს ნახატის ნებისმიერი წერტილიდან ავიღოთ ზუსტი ფერის ნიმუში."
+        },
+        {
+          type: "matching",
+          typeLabel: "შესაბამისობის დადგენა",
+          q: "დააკავშირე Paint-ის მოქმედება შესაბამის კლავიატურის კომბინაციასთან:",
+          pairs: [
+            { left: "ბოლო მოქმედების გაუქმება (Undo)", right: "Ctrl + Z" },
+            { left: "მონიშნული ფრაგმენტის კოპირება", right: "Ctrl + C" },
+            { left: "დაკოპირებული ფრაგმენტის ჩასმა", right: "Ctrl + V" }
+          ],
+          explanation: "Ctrl + Z აუქმებს ბოლო მოქმედებას, Ctrl + C აკოპირებს, ხოლო Ctrl + V სვამს მონიშნულ ნაწილს."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რა ეწოდება Paint-ის ფანჯრის ცენტრში მდებარე თეთრ სამუშაო სივრცეს, სადაც ვხატავთ?",
+          options: ["სლაიდი (Slide)", "ტილო (Canvas)", "უჯრა (Cell)", "აბზაცი (Paragraph)"],
+          correct: 1,
+          explanation: "გრაფიკულ რედაქტორებში სამუშაო არეს ეწოდება ტილო (Canvas)."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "ანამ დახატა პეპელა და სურს ძალიან წვრილი წერტილები დაუსვას ფრთებზე. რომელი ინსტრუმენტით უნდა მიუახლოვოს ნახატი?",
+          options: ["ლუპა (Magnifier)", "საღებავის ქილა", "მართკუთხედი", "მობრუნება (Rotate)"],
+          correct: 0,
+          explanation: "ლუპა (Magnifier) ადიდებს გამოსახულებას წვრილ დეტალებზე ზუსტად სამუშაოდ."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "რომელ გრაფიკულ ფორმატებში შეგვიძლია შევინახოთ ნახატი Paint-ში? (აირჩიე 2 სწორი პასუხი)",
+          options: ["PNG", "JPEG (JPG)", "MP3", "DOCX"],
+          correct: [0, 1],
+          explanation: "PNG და JPEG არის გამოსახულების ფორმატები; MP3 აუდიო ფაილია, ხოლო DOCX — Word-ის დოკუმენტი."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: Select (მონიშვნა) ინსტრუმენტით შეგვიძლია ნახატის ერთი ნაწილი გადავაადგილოთ სხვა ადგილას.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! Select ინსტრუმენტით მონიშნული არე თავისუფლად გადაადგილდება ტილოზე."
+        }
+      ],
+      paint3d: [
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რით განსხვავდება 3D გრაფიკა 2D გრაფიკისგან?",
+          options: ["3D-ს აქვს მხოლოდ შავ-თეთრი ფერები", "3D ობიექტს სიგანისა და სიმაღლის გარდა აქვს სიღრმე (მოცულობა)", "3D გრაფიკა მხოლოდ ტექსტისთვის გამოიყენება", "განსხვავება არ არსებობს"],
+          correct: 1,
+          explanation: "2D არის ბრტყელი (სიგანე და სიმაღლე), ხოლო 3D არის მოცულობითი და აქვს მესამე განზომილება — სიღრმე."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "ჩამოთვლილთაგან რომელია სამგანზომილებიანი (3D) გეომეტრიული ფიგურა? (აირჩიე 3 სწორი პასუხი)",
+          options: ["კუბი", "სფერო", "ბრტყელი ხაზი", "ცილინდრი"],
+          correct: [0, 1, 3],
+          explanation: "კუბი, სფერო და ცილინდრი მოცულობითი 3D ფიგურებია."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "Paint 3D-ის რომელ განყოფილებაში ვიპოვით მზა მოცულობით ფიგურებს (კუბს, კონუსს, სფეროს)?",
+          options: ["3D Shapes", "Text", "Crop", "Brushes"],
+          correct: 0,
+          explanation: "3D Shapes განყოფილებაში მოთავსებულია სამგანზომილებიანი ფიგურები და 3D Doodle."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "ლუკამ შექმნა 3D დათვი და სურს შეამოწმოს, როგორ გამოიყურება დათვის კუდი უკანა მხრიდან. რომელი სახელური უნდა გამოიყენოს?",
+          options: ["Y-ღერძზე ბრუნვის სახელური (მობრუნება სივრცეში)", "საშლელი", "ტექსტის ფერი", "მართკუთხა მონიშვნა"],
+          correct: 0,
+          explanation: "Y-ღერძზე ბრუნვის სახელური საშუალებას გვაძლევს მოვაბრუნოთ 3D ობიექტი და დავათვალიეროთ მისი უკანა მხარე."
+        },
+        {
+          type: "matching",
+          typeLabel: "შესაბამისობის დადგენა",
+          q: "დააკავშირე Paint 3D-ის მატერიალები მათ თვისებებთან:",
+          pairs: [
+            { left: "Matte (გლუვი)", right: "არ აირეკლავს ბზინვარებას" },
+            { left: "Gloss (პრიალა)", right: "აქვს მბზინავი, გლუვი ზედაპირი" },
+            { left: "Polished metal", right: "ჰგავს გაპრიალებულ რკინას ან ოქროს" }
+          ],
+          explanation: "მატერიალები განსაზღვრავენ, როგორი ზედაპირი ექნება 3D ობიექტს."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: Stickers (სტიკერები) Paint 3D-ში ავტომატურად ეკვრის 3D ფიგურის მრგვალ ზედაპირს და იმეორებს მის ფორმას.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! სტიკერები იდეალურად ეკვრის სფეროს, ცილინდრისა და სხვა 3D ფიგურების ზედაპირს."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "მარიამმა დახატა 3D ხე და 3D სახლი, მაგრამ ხე სახლის შიგნით აღმოჩნდა. რომელი ღერძის სახელურით უნდა გამოწიოს ხე სახლის წინ?",
+          options: ["Z-ღერძზე გადაადგილება (წინ და უკან)", "ფერის შეცვლა", "კოპირება", "ფონის წაშლა"],
+          correct: 0,
+          explanation: "Z-ღერძზე გადაადგილების სახელური ობიექტს ამოძრავებს სიღრმეში — წინ ან უკან."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი ინსტრუმენტით შეგვიძლია თავად დავხატოთ კონტური, რომელიც მაშინვე მოცულობით 3D ფიგურად გადაიქცევა?",
+          options: ["3D doodle", "ფანქარი", "პიპეტი", "საშლელი"],
+          correct: 0,
+          explanation: "3D doodle ხატავს მოცულობით ფიგურებს ჩვენს მიერ გავლებული კონტურის მიხედვით."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელ ფორმატში ინახება 3D მოდელი Paint 3D-დან?",
+          options: [".glb (3D model)", ".txt", ".mp4", ".xlsx"],
+          correct: 0,
+          explanation: ".glb არის სტანდარტული 3D მოდელის ფორმატი."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: 3D View ღილაკის ჩართვით შეგვიძლია კამერით შემოვიაროთ და ყველა კუთხიდან ვნახოთ ჩვენი სცენა.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! 3D View რეჟიმი გვაძლევს თავისუფალ კამერას სცენის დასათვალიერებლად."
+        }
+      ],
+      play: [
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რა არის პროგრამა „ვსწავლობთ თამაშით“-ის მთავარი დანიშნულება?",
+          options: ["ელექტრონული ცხრილების შექმნა", "ილუსტრირებული ამბების, სცენებისა და საგანმანათლებლო თამაშების შექმნა", "ვიდეოების მონტაჟი", "ინტერნეტში ბრაუზინგი"],
+          correct: 1,
+          explanation: "„ვსწავლობთ თამაშით“ მოსწავლეებს ეხმარება შექმნან ციფრული მოთხრობები და შემეცნებითი სცენები."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "რა ელემენტების დამატება შეგვიძლია სცენაზე პროგრამაში „ვსწავლობთ თამაშით“? (აირჩიე 3 სწორი პასუხი)",
+          options: ["გარემო (ფონი)", "პერსონაჟები და ცხოველები", "სასაუბრო ღრუბლები და ტექსტი", "Excel-ის ფორმულები"],
+          correct: [0, 1, 2],
+          explanation: "სცენაზე ვამატებთ ფონს, პერსონაჟებს, საგნებსა და სასაუბრო ღრუბლებს."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: პროგრამაში „ვსწავლობთ თამაშით“ შესაძლებელია რამდენიმე სცენის (ეპიზოდის) შექმნა ერთი მოთხრობის ასაწყობად.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! სცენების დამატებით იქმნება თანმიმდევრული ამბავი ან ვიქტორინა."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "ელენე ქმნის მათემატიკურ თამაშს, სადაც ბუ ეკითხება მოსწავლეს მაგალითს. რომელი ელემენტი უნდა გამოიყენოს ელენემ, რომ ბუს კითხვა ეკრანზე გამოჩნდეს?",
+          options: ["სასაუბრო ღრუბელი (Speech Bubble)", "საშლელი", "ლუპა", "დიაგრამა"],
+          correct: 0,
+          explanation: "სასაუბრო ღრუბელი (ან ტექსტური ველი) გადმოსცემს პერსონაჟის სიტყვებსა და კითხვებს."
+        },
+        {
+          type: "matching",
+          typeLabel: "შესაბამისობის დადგენა",
+          q: "დააკავშირე მოქმედება მის შედეგთან:",
+          pairs: [
+            { left: "ფონის არჩევა", right: "განსაზღვრავს სად ხდება მოქმედება (ტყე, სკოლა)" },
+            { left: "ახალი სცენის დამატება", right: "ქმნის ამბის მომდევნო ეპიზოდს" },
+            { left: "სცენარის დაგეგმვა", right: "ეხმარება ამბის ლოგიკურად აწყობაში" }
+          ],
+          explanation: "სცენარის, ფონებისა და ეპიზოდების სწორი შეხამება ქმნის საინტერესო პროექტს."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რა უნდა გავაკეთოთ პირველ რიგში საგანმანათლებლო თამაშის შექმნის დაწყებამდე?",
+          options: ["წავშალოთ ყველა სურათი", "მოვიფიქროთ თამაშის თემა, მიზანი და სცენარი", "გამოვრთოთ კომპიუტერი", "დავხუროთ პროგრამა"],
+          correct: 1,
+          explanation: "წინასწარ მოფიქრებული სცენარი გვეხმარება ზუსტად შევარჩიოთ ფონები, გმირები და კითხვები."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "გიორგიმ სცენაზე ჩასვა სპილო, რომელიც ძალიან პატარა ჩანს თაგვთან შედარებით. როგორ გამოასწოროს ეს შეცდომა?",
+          options: ["მონიშნოს სპილო და კუთხის სახელურებით გაზარდოს მისი ზომა", "წაშალოს მთელი პროექტი", "შეცვალოს ფონი", "დაამატოს ახალი სცენა"],
+          correct: 0,
+          explanation: "ნებისმიერი ობიექტის ზომის შეცვლა შესაძლებელია მისი მონიშვნითა და კუთხეების გაჭიმვით."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: შექმნილი ნამუშევრის შენახვა აუცილებელია, რათა შევძლოთ მისი ხელახლა გახსნა და კლასისთვის წარდგენა.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! შენახვის გარეშე პროგრამის დახურვისას ნამუშევარი დაიკარგება."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "როგორ ხდება შექმნილი ინტერაქტიული ამბის წარდგენა კლასის წინაშე?",
+          options: ["სცენების თანმიმდევრული ჩვენებითა და ამბის თხრობით", "მხოლოდ ფაილის სახელის წაკითხვით", "ეკრანის გამორთვით", "ფონის წაშლით"],
+          correct: 0,
+          explanation: "პრეზენტაციისას ავტორი თანმიმდევრულად რთავს სცენებს და უხსნის აუდიტორიას შინაარსს."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "რა უნარებს გვივითარებს პროგრამა „ვსწავლობთ თამაშით“? (აირჩიე 2 სწორი პასუხი)",
+          options: ["შემოქმედებით და ლოგიკურ აზროვნებას", "ციფრული თხრობისა და პრეზენტაციის უნარს", "კომპიუტერის დაშლას", "მხოლოდ რიცხვების შეკრებას"],
+          correct: [0, 1],
+          explanation: "პროგრამა ავითარებს შემოქმედებითობას, ლოგიკასა და ციფრული თხრობის უნარებს."
+        }
+      ],
+      word: [
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი ღილაკი გამოიყენება Microsoft Word-ში მონიშნული ტექსტის გასამუქებლად (Bold)?",
+          options: ["I", "U", "B", "S"],
+          correct: 2,
+          explanation: "B (Bold) ამუქებს მონიშნულ ტექსტს, I — ხრის, ხოლო U — ხაზს უსვამს."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი კლავიში გადაგვიყვანს ახალ აბზაცზე ტექსტის აკრეფისას?",
+          options: ["Space", "Enter", "Shift", "Esc"],
+          correct: 1,
+          explanation: "Enter კლავიში ასრულებს მიმდინარე აბზაცს და კურსორი გადაჰყავს ახალ ხაზზე."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: ტექსტის ზომის ან ფერის შესაცვლელად ჯერ აუცილებლად უნდა მოვნიშნოთ ტექსტის სასურველი ნაწილი.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! უკვე აკრეფილი ტექსტის ფორმატირება ხდება მხოლოდ მისი მონიშვნის შემდეგ."
+        },
+        {
+          type: "matching",
+          typeLabel: "შესაბამისობის დადგენა",
+          q: "დააკავშირე Word-ის ღილაკები მათ დანიშნულებასთან:",
+          pairs: [
+            { left: "Bullets", right: "მარკირებული სიის (წერტილებით) შექმნა" },
+            { left: "Numbering", right: "დანომრილი სიის (1, 2, 3) შექმნა" },
+            { left: "Center", right: "ტექსტის სლაიდის/ფურცლის ცენტრში გასწორება" }
+          ],
+          explanation: "Bullets და Numbering სიებისთვის გამოიყენება, ხოლო Center — სათაურების გასასწორებლად."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "დათომ Word-ში ჩასვა სურათი, მაგრამ ვერ ახერხებს მის თავისუფლად გადაადგილებას ტექსტის გვერდით. რომელი ფუნქცია უნდა გამოიყენოს?",
+          options: ["Wrap Text (მაგ. Square ან Tight)", "Font Color", "Bullets", "Save As"],
+          correct: 0,
+          explanation: "Wrap Text განსაზღვრავს ტექსტისა და სურათის განლაგებას და ათავისუფლებს სურათს გადასაადგილებლად."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "რომელი მოქმედებები ეკუთვნის შრიფტის (Font) ფორმატირებას? (აირჩიე 3 სწორი პასუხი)",
+          options: ["შრიფტის ზომის შეცვლა", "ტექსტის ფერის შერჩევა", "ტექსტის დახრა (Italic)", "სურათის ამოჭრა"],
+          correct: [0, 1, 2],
+          explanation: "ზომა, ფერი და დახრა შრიფტის ფორმატირების ინსტრუმენტებია."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელ ჩანართში (Tab) მდებარეობს სურათის ჩასმის ღილაკი Pictures?",
+          options: ["Insert", "View", "Review", "Help"],
+          correct: 0,
+          explanation: "Insert (ჩასმა) ჩანართიდან ხდება სურათების, ცხრილებისა და ფიგურების ჩასმა."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "სალომემ სიტყვა „სკოლა“-ს ნაცვლად აკრიფა „სკოოლა“ და კურსორი დგას ბოლო ასოს შემდეგ. რომელი კლავიშით წაშლის ზედმეტ ასოს?",
+          options: ["Backspace", "Enter", "Space", "Caps Lock"],
+          correct: 0,
+          explanation: "Backspace შლის კურსორის მარცხნივ მდებარე სიმბოლოს."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რა გაფართოებით (ფორმატით) ინახება Microsoft Word-ის სტანდარტული დოკუმენტი?",
+          options: [".docx", ".xlsx", ".pptx", ".png"],
+          correct: 0,
+          explanation: ".docx არის Microsoft Word-ის დოკუმენტის სტანდარტული გაფართოება."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: სიტყვებს შორის დაშორებისთვის Space კლავიშს უნდა დავაჭიროთ მხოლოდ ერთხელ.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! ტექსტის აკრეფის წესის მიხედვით სიტყვებს შორის კეთდება მხოლოდ ერთი გამოტოვება."
+        }
+      ],
+      excel: [
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი სიმბოლოთი იწყება ნებისმიერი ფორმულა Microsoft Excel-ში?",
+          options: ["+ (პლუსი)", "= (ტოლობა)", "# (დიეზი)", "* (ვარსკვლავი)"],
+          correct: 1,
+          explanation: "Excel-ში ყველა ფორმულა და ფუნქცია იწყება ტოლობის ნიშნით (=)."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რას ნიშნავს უჯრის მისამართი C5?",
+          options: ["მე-5 სვეტი და C სტრიქონი", "C სვეტისა და მე-5 სტრიქონის გადაკვეთას", "5 ცალ ცხრილს", "ფორმულის შეცდომას"],
+          correct: 1,
+          explanation: "უჯრის მისამართში ჯერ იწერება სვეტის ასო (C), შემდეგ კი სტრიქონის ნომერი (5)."
+        },
+        {
+          type: "matching",
+          typeLabel: "შესაბამისობის დადგენა",
+          q: "დააკავშირე Excel-ის ფუნქციები მათ დანიშნულებასთან:",
+          pairs: [
+            { left: "=SUM(A1:A5)", right: "ითვლის A1-დან A5-მდე რიცხვების ჯამს" },
+            { left: "=AVERAGE(A1:A5)", right: "ითვლის საშუალო არითმეტიკულს" },
+            { left: "=A1+A2", right: "კრებს მხოლოდ ორ უჯრას (A1 და A2)" }
+          ],
+          explanation: "SUM პოულობს ჯამს, ხოლო AVERAGE — საშუალო მნიშვნელობას."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: Excel-ის ფაილს ეწოდება სამუშაო წიგნი (Workbook), რომელიც შეიძლება შეიცავდეს რამდენიმე სამუშაო ფურცელს (Sheet).",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! ერთ სამუშაო წიგნში შეგვიძლია შევქმნათ მრავალი ფურცელი (Sheet1, Sheet2 და ა.შ.)."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "თამარმა B2, B3 და B4 უჯრებში ჩაწერა ქულები: 8, 9 და 10. B5 უჯრაში მან ჩაწერა =SUM(B2:B4). რა შედეგი გამოჩნდება B5 უჯრაში Enter-ზე დაჭერის შემდეგ?",
+          options: ["=SUM(B2:B4)", "27", "9", "19"],
+          correct: 1,
+          explanation: "8 + 9 + 10 = 27. ფორმულა ავტომატურად ითვლის ჯამს."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "რომელი ელემენტებისგან შედგება Excel-ის ელექტრონული ცხრილი? (აირჩიე 3 სწორი პასუხი)",
+          options: ["სვეტები (A, B, C...)", "სტრიქონები (1, 2, 3...)", "უჯრები (Cells)", "ანიმაციური სლაიდები"],
+          correct: [0, 1, 2],
+          explanation: "ელექტრონული ცხრილი შედგება სვეტების, სტრიქონებისა და უჯრებისგან."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რისთვის გამოიყენება დიაგრამა (Chart) Excel-ში?",
+          options: ["ტექსტის თარგმნისთვის", "რიცხვითი მონაცემების თვალსაჩინო გრაფიკული გამოსახვისთვის", "სურათების დასახატად", "ფაილის წასაშლელად"],
+          correct: 1,
+          explanation: "დიაგრამა რიცხვებს აქცევს ადვილად აღსაქმელ სვეტებად ან წრეებად."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "საბამ ააგო სვეტოვანი დიაგრამა ცხრილის მიხედვით, შემდეგ კი ცხრილში ერთ-ერთი რიცხვი შეცვალა. რა მოუვა დიაგრამას?",
+          options: ["დიაგრამა ავტომატურად განახლდება ახალი რიცხვის მიხედვით", "დიაგრამა წაიშლება", "არაფერი შეიცვლება", "პროგრამა დაიხურება"],
+          correct: 0,
+          explanation: "Excel-ის დიაგრამა დაკავშირებულია უჯრებთან და მონაცემის შეცვლისას ავტომატურად ახლდება."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "როგორ აღინიშნება სვეტები Excel-ის ცხრილში?",
+          options: ["რიცხვებით (1, 2, 3)", "ლათინური ასოებით (A, B, C)", "რომაული ციფრებით", "ფერებით"],
+          correct: 1,
+          explanation: "სვეტები აღინიშნება ლათინური ასოებით (A, B, C...), ხოლო სტრიქონები — რიცხვებით."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: =AVERAGE(A1:A4) ფუნქცია პოულობს A1-დან A4-მდე უჯრებში ჩაწერილი რიცხვების საშუალო არითმეტიკულს.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! AVERAGE ინგლისურად ნიშნავს საშუალოს."
+        }
+      ],
+      ppt: [
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რა ეწოდება Microsoft PowerPoint-ის პრეზენტაციის თითოეულ ცალკეულ გვერდს?",
+          options: ["სლაიდი (Slide)", "ტილო (Canvas)", "აბზაცი (Paragraph)", "სვეტი (Column)"],
+          correct: 0,
+          explanation: "პრეზენტაცია შედგება ცალკეული გვერდებისგან — სლაიდებისგან."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი კლავიშით იწყება პრეზენტაციის ჩვენება (Slide Show) პირველივე სლაიდიდან სრულ ეკრანზე?",
+          options: ["F1", "F5", "Esc", "Backspace"],
+          correct: 1,
+          explanation: "F5 კლავიში რთავს პრეზენტაციის ჩვენებას პირველი სლაიდიდან."
+        },
+        {
+          type: "matching",
+          typeLabel: "შესაბამისობის დადგენა",
+          q: "დააკავშირე PowerPoint-ის ცნებები მათ განმარტებებთან:",
+          pairs: [
+            { left: "Transitions (გადასვლები)", right: "ეფექტი ერთი სლაიდიდან მეორეზე გადასვლისას" },
+            { left: "Animations (ანიმაციები)", right: "სლაიდზე მდებარე ტექსტის ან სურათის მოძრაობა" },
+            { left: "Layout (განლაგება)", right: "სლაიდზე ობიექტების განთავსების სქემა" }
+          ],
+          explanation: "Transition ეხება მთელ სლაიდს, ხოლო Animation — სლაიდზე არსებულ ცალკეულ ობიექტს."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: კარგ პრეზენტაციაში სლაიდზე უნდა იყოს მოკლე, მკაფიო ტექსტი და თემატური სურათები, და არა გრძელი აბზაცები.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! სლაიდი არის ვიზუალური დამხმარე საშუალება, ამიტომ ტექსტი უნდა იყოს მოკლე და ადვილად წასაკითხი."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "ნინომ დაამატა ახალი სლაიდი და სურს, რომ მასზე გვერდიგვერდ განათავსოს ორი სურათი და მათი აღწერა. რომელი ღილაკით შეარჩევს სლაიდის შესაბამის სტრუქტურას?",
+          options: ["Layout (განლაგება)", "Save As", "Crop", "Zoom"],
+          correct: 0,
+          explanation: "Layout (მაგ. Two Content) გვთავაზობს მზა სქემას ორი სვეტის განსათავსებლად."
+        },
+        {
+          type: "multiple",
+          typeLabel: "რამდენიმე სწორი პასუხი",
+          q: "რა უნდა ეწეროს პრეზენტაციის პირველ (სატიტულო) სლაიდზე? (აირჩიე 2 სწორი პასუხი)",
+          options: ["პრეზენტაციის მთავარი სათაური", "ავტორის სახელი და გვარი", "ყველა გამოყენებული რიცხვის ჯამი", "მხოლოდ ცარიელი ფონი"],
+          correct: [0, 1],
+          explanation: "პირველი სლაიდი არის სატიტულო (Title Slide) და მასზე იწერება თემის სათაური და ავტორი."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი ჩანართიდან შეგვიძლია შევარჩიოთ პრეზენტაციის ერთიანი ფერადი გაფორმება (თემა)?",
+          options: ["Design", "Review", "Help", "Formulas"],
+          correct: 0,
+          explanation: "Design ჩანართში მოთავსებულია მზა დიზაინის თემები (Themes)."
+        },
+        {
+          type: "situational",
+          typeLabel: "სიტუაციური კითხვა",
+          q: "კლასის წინაშე პრეზენტაციის ჩვენებისას ბოლო მერხზე მჯდომმა მოსწავლეებმა ვერ წაიკითხეს სლაიდზე დაწერილი ტექსტი. რა შეცდომა დაუშვა ავტორმა?",
+          options: ["აირჩია ძალიან პატარა შრიფტის ზომა", "გამოიყენა ლამაზი სურათი", "დაამატა 4 სლაიდი", "შეინახა ფაილი"],
+          correct: 0,
+          explanation: "სლაიდზე ტექსტის ზომა უნდა იყოს მინიმუმ 24pt, რომ შორიდანაც კარგად იკითხებოდეს."
+        },
+        {
+          type: "single",
+          typeLabel: "ერთი სწორი პასუხი",
+          q: "რომელი კლავიშით შეგვიძლია გამოვიდეთ სრულეკრანიანი ჩვენების (Slide Show) რეჟიმიდან?",
+          options: ["Esc", "F5", "Enter", "Shift"],
+          correct: 0,
+          explanation: "Esc (Escape) კლავიში წყვეტს სლაიდების ჩვენებას და გვაბრუნებს რედაქტირების რეჟიმში."
+        },
+        {
+          type: "boolean",
+          typeLabel: "სწორი / არასწორი",
+          q: "მტკიცებულება: ახალი სლაიდის დამატება შესაძლებელია Home ჩანართში მდებარე New Slide ღილაკით.",
+          options: ["სწორია", "არასწორია"],
+          correct: 0,
+          explanation: "სწორია! New Slide ღილაკი ამატებს ახალ სლაიდს პრეზენტაციაში."
+        }
+      ],
+      scratch: [
+        { type:"single", typeLabel:"ერთი სწორი პასუხი", q:"Scratch-ში პერსონაჟს ან ობიექტს რა ეწოდება?", options:["სცენა (Stage)","სპრაიტი (Sprite)","ბლოკების პალიტრა","ფონი"], correct:1, explanation:"სპრაიტი არის პერსონაჟი ან ობიექტი, რომელსაც კოდის ბლოკებით ვმართავთ." },
+        { type:"single", typeLabel:"ერთი სწორი პასუხი", q:"სად ვაერთებთ პროგრამირების ბლოკებს?", options:["სცენაზე","სპრაიტების სიაში","კოდის აწყობის არეში","ფონის არჩევის ფანჯარაში"], correct:2, explanation:"კოდის აწყობის არეში ბლოკები ერთმანეთს უერთდება და ქმნის პროგრამას." },
+        { type:"boolean", typeLabel:"სწორი / არასწორი", q:"Scratch-ში პროგრამის შესასრულებლად შეგვიძლია გამოვიყენოთ მწვანე დროშა.", options:["სწორია","არასწორია"], correct:0, explanation:"მწვანე დროშა იწყებს იმ სკრიპტების შესრულებას, რომლებიც შესაბამის მოვლენაზეა მიბმული." },
+        { type:"single", typeLabel:"ერთი სწორი პასუხი", q:"რომელი კატეგორიის ბლოკები მართავს პერსონაჟის გადაადგილებას?", options:["Motion — მოძრაობა","Looks — გარეგნობა","Sound — ხმა","Operators — ოპერატორები"], correct:0, explanation:"Motion კატეგორია შეიცავს გადაადგილებისა და მიმართულების შეცვლის ბრძანებებს." },
+        { type:"single", typeLabel:"ერთი სწორი პასუხი", q:"რომელი ბლოკი გამოიყენება მოქმედების რამდენჯერმე გასამეორებლად?", options:["Say","Repeat","Hide","Stop sound"], correct:1, explanation:"Repeat ბლოკი მითითებული რაოდენობით იმეორებს მის შიგნით მოთავსებულ ბრძანებებს." },
+        { type:"single", typeLabel:"ერთი სწორი პასუხი", q:"სად იცვლება სპრაიტის გარეგნობა და ნახატი?", options:["Sounds","Costumes","Stage","Events"], correct:1, explanation:"Costumes ჩანართში შესაძლებელია სპრაიტის კოსტიუმების შექმნა და რედაქტირება." },
+        { type:"boolean", typeLabel:"სწორი / არასწორი", q:"Scratch-ში ბლოკების ფორმები ეხმარება მოსწავლეს სწორად დააკავშიროს თავსებადი ბრძანებები.", options:["სწორია","არასწორია"], correct:0, explanation:"ბლოკების ფორმები მიუთითებს, როგორ შეიძლება მათი ერთმანეთთან დაკავშირება." },
+        { type:"single", typeLabel:"ერთი სწორი პასუხი", q:"რა არის ალგორითმი?", options:["კომპიუტერის ეკრანი","მოქმედებების განსაზღვრული თანმიმდევრობა","მხოლოდ სურათი","ფაილის სახელი"], correct:1, explanation:"ალგორითმი პრობლემის გადასაჭრელად საჭირო მოქმედებების ზუსტი თანმიმდევრობაა." }
+      ]
+    };
+
+    /* ========================================================================
+       3. პრაქტიკული სავარჯიშოების მონაცემთა ბაზა (7 თემა × 3 სავარჯიშო = 21 დავალება)
+       ======================================================================== */
+    const EXERCISES_DATA = [
+      // Paint (3)
+      {
+        id: "ex_paint_1",
+        topicId: "paint",
+        title: "გეომეტრიული ქალაქი",
+        goal: "გეომეტრიული ფიგურებისა და ჩასხმის ინსტრუმენტის გამოყენებით ფერადი კომპოზიციის შექმნა.",
+        steps: [
+          "გახსენი Paint და შეარჩიე სუფთა სახატავი ტილო.",
+          "მართკუთხედებისა და სამკუთხედების გამოყენებით დახატე 3 სხვადასხვა სიმაღლის სახლი.",
+          "Shift კლავიშის დახმარებით დახატე მრგვალი მზე და ფანჯრები.",
+          "შეამოწმე, რომ ყველა კონტური შეკრული იყოს და გააფერადე საღებავის ქილით (Fill with color).",
+          "შეინახე ნახატი სახელით „ქალაქი.png“."
+        ],
+        expectedResult: "ფერადი, აკურატულად შევსებული ნახატი, სადაც საღებავი არ არის გადმოსული ფიგურების გარეთ.",
+        checklist: ["გამოვიყენე მინიმუმ 3 გეომეტრიული ფიგურა", "ყველა ფიგურა აკურატულად გავაფერადე", "ნახატი შევინახე PNG ფორმატში"]
+      },
+      {
+        id: "ex_paint_2",
+        topicId: "paint",
+        title: "წელიწადის ოთხი დრო",
+        goal: "ფუნჯებისა და ფერების პალიტრის გამოყენებით ბუნების პეიზაჟის შექმნა.",
+        steps: [
+          "სწორი ხაზებით გაყავი ტილო 4 თანაბარ ნაწილად.",
+          "თითოეულ ნაწილში დახატე ხე წელიწადის სხვადასხვა დროს (გაზაფხული, ზაფხული, შემოდგომა, ზამთარი).",
+          "გამოიყენე სხვადასხვა სისქის ფუნჯები (Brushes) და შეურჩიე შესაბამისი ფერები.",
+          "შეინახე ნამუშევარი."
+        ],
+        expectedResult: "ოთხსექციიანი ილუსტრაცია, სადაც ნათლად ჩანს სეზონების ფერები.",
+        checklist: ["ტილო გავყავი 4 ნაწილად", "გამოვიყენე სხვადასხვა ფუნჯი და ფერი", "შევინახე დასრულებული ნამუშევარი"]
+      },
+      {
+        id: "ex_paint_3",
+        topicId: "paint",
+        title: "კოსმოსური რაკეტა და პლანეტები",
+        goal: "მონიშვნის (Select), კოპირებისა და პიპეტის ინსტრუმენტების პრაქტიკული გამოყენება.",
+        steps: [
+          "ჩაასხი მუქი ლურჯი ან შავი ფერი მთელ ტილოზე (კოსმოსის ფონი).",
+          "დახატე ერთი ყვითელი ვარსკვლავი, მონიშნე Select ინსტრუმენტით და გაამრავლე Ctrl + C / Ctrl + V კომბინაციით.",
+          "ფიგურებით ააწყვე რაკეტა და პლანეტა სატურნი რგოლით.",
+          "შეინახე ნახატი."
+        ],
+        expectedResult: "მუქ ფონზე განთავსებული კოსმოსური სცენა გამრავლებული ვარსკვლავებით.",
+        checklist: ["შევქმენი კოსმოსის ფონი", "გამოვიყენე კოპირება ვარსკვლავების გასამრავლებლად", "ავაწყვე რაკეტა ფიგურებით"]
+      },
+
+      // Paint 3D (3)
+      {
+        id: "ex_paint3d_1",
+        topicId: "paint3d",
+        title: "სამგანზომილებიანი თოვლის ბაბუა",
+        goal: "3D ფიგურების შექმნა და Z-ღერძზე მათი ზუსტი განთავსება სივრცეში.",
+        steps: [
+          "გახსენი Paint 3D და აირჩიე 3D Shapes → Sphere.",
+          "შექმენი სამი სხვადასხვა ზომის თეთრი სფერო და დაალაგე ერთმანეთზე.",
+          "დაამატე ნარინჯისფერი კონუსი ცხვირად და ცილინდრი ქუდად.",
+          "3D View რეჟიმით შეამოწმე, რომ ცხვირი და ქუდი ზუსტად ეხებოდეს სხეულს.",
+          "შეინახე პროექტი."
+        ],
+        expectedResult: "მოცულობითი 3D თოვლის ბაბუა, რომელიც ყველა კუთხიდან სწორად გამოიყურება.",
+        checklist: ["გამოვიყენე სფერო, კონუსი და ცილინდრი", "შევამოწმე ფიგურების შეერთება 3D View-ში", "შევინახე 3D მოდელი"]
+      },
+      {
+        id: "ex_paint3d_2",
+        topicId: "paint3d",
+        title: "3D რობოტი მეტალის ეფექტით",
+        goal: "3D კუბების კომბინირება და მატერიალების (Material) გამოყენება.",
+        steps: [
+          "კუბებისა და ცილინდრების გამოყენებით ააწყვე რობოტის თავი, ტანი, ხელები და ფეხები.",
+          "შეურჩიე რობოტს ვერცხლისფერი ან ლურჯი ფერი და მიანიჭე Polished metal მატერიალი.",
+          "Stickers განყოფილებიდან დააკარი თვალები და ღილაკები.",
+          "შეინახე ნამუშევარი."
+        ],
+        expectedResult: "მბზინავი მეტალის ზედაპირის მქონე 3D რობოტი სტიკერებით.",
+        checklist: ["ავაწყვე რობოტი 3D ფიგურებით", "მივანიჭე მეტალის მატერიალი", "დავაკარი სტიკერები"]
+      },
+      {
+        id: "ex_paint3d_3",
+        topicId: "paint3d",
+        title: "ფერადი ნაყინი კონუსში",
+        goal: "3D Doodle ინსტრუმენტისა და მზა 3D ფიგურების შეხამება.",
+        steps: [
+          "შექმენი კონუსი და მოაბრუნე წვერით ქვემოთ (ვაფლის ჭიქა).",
+          "ზემოდან დაადე ორი ფერადი სფერო (მარწყვისა და შოკოლადის ბურთულები).",
+          "3D Doodle-ით დახატე ტალღოვანი მინანქარი და შეინახე 3D მოდელი."
+        ],
+        expectedResult: "სამგანზომილებიანი ნაყინის მოდელი.",
+        checklist: ["მოვარგე კონუსი და სფეროები", "გამოვიყენე 3D Doodle", "შევინახე მოდელი"]
+      },
+
+      // ვსწავლობთ თამაშით (3)
+      {
+        id: "ex_play_1",
+        topicId: "play",
+        title: "მათემატიკური ვიქტორინა ტყეში",
+        goal: "ინტერაქტიული საგანმანათლებლო სცენისა და დიალოგის შექმნა.",
+        steps: [
+          "აირჩიე ტყის ფონი და განათავსე ორი ცხოველი (მაგ. მელია და ბუ).",
+          "დაამატე სასაუბრო ღრუბელი, სადაც ბუ სვამს მათემატიკურ კითხვას.",
+          "შექმენი მეორე სცენა, სადაც გამოჩნდება სწორი პასუხი და შექება.",
+          "შეინახე პროექტი."
+        ],
+        expectedResult: "ორეპიზოდიანი ინტერაქტიული მათემატიკური გამოცანა.",
+        checklist: ["შევარჩიე ფონი და პერსონაჟები", "დავამატე სასაუბრო ღრუბელი კითხვით", "შევქმენი პასუხის სცენა"]
+      },
+      {
+        id: "ex_play_2",
+        topicId: "play",
+        title: "უსაფრთხო მოძრაობა ქუჩაში",
+        goal: "სოციალური/საგანმანათლებლო თემატიკის ციფრული ამბის აწყობა.",
+        steps: [
+          "შეარჩიე ქალაქის ქუჩის ფონი, შუქნიშანი და ფეხით მოსიარულეები.",
+          "ააწყვე 3 სცენა: წითელი შუქი (გაჩერდი), ყვითელი (მოემზადე) და მწვანე (გადადი).",
+          "თითოეულ სცენას დაურთე განმარტებითი ტექსტი."
+        ],
+        expectedResult: "სამსცენიანი შემეცნებითი ისტორია საგზაო წესებზე.",
+        checklist: ["ავაწყვე 3 თანმიმდევრული სცენა", "დავამატე განმარტებითი ტექსტები", "მოვამზადე წარსადგენად"]
+      },
+      {
+        id: "ex_play_3",
+        topicId: "play",
+        title: "ჩემი მოფიქრებული ზღაპარი",
+        goal: "პერსონაჟების ზომების, პოზებისა და დიალოგების შემოქმედებითი გამოყენება.",
+        steps: [
+          "მოიფიქრე მოკლე ზღაპარი 3 სცენად (დასაწყისი, მთავარი ამბავი, დასასრული).",
+          "განათავსე გმირები, შეურჩიე შესაბამისი ზომები და ემოციები.",
+          "ჩაწერე დიალოგები სასაუბრო ღრუბლებში და წარუდგინე კლასს."
+        ],
+        expectedResult: "დასრულებული ციფრული ზღაპარი ლოგიკური სიუჟეტით.",
+        checklist: ["შევქმენი 3 სცენა", "გმირების ზომები შევუსაბამე ფონს", "დავამატე დიალოგები"]
+      },
+
+      // Word (3)
+      {
+        id: "ex_word_1",
+        topicId: "word",
+        title: "საინფორმაციო ფურცელი: საქართველოს კუთხეები",
+        goal: "სათაურის, აბზაცების, სიისა და სურათის ფორმატირება Word-ში.",
+        steps: [
+          "გახსენი Word და ცენტრში დაწერე სათაური (Sylfaen, 18pt, Bold, ლურჯი ფერი).",
+          "დაწერე 1 აბზაცი შენს საყვარელ კუთხეზე (12pt, მარცხნივ სწორება).",
+          "შექმენი დანომრილი სია (1, 2, 3) ამ კუთხის 3 ღირსშესანიშნაობის შესახებ.",
+          "ჩასვი სურათი და მიანიჭე Wrap Text → Square.",
+          "შეინახე დოკუმენტი .docx ფორმატში."
+        ],
+        expectedResult: "ესთეტიკურად გაფორმებული ერთგვერდიანი საინფორმაციო დოკუმენტი.",
+        checklist: ["გავაფორმე სათაური ცენტრში", "შევქმენი დანომრილი სია", "ჩავსვი სურათი Wrap Text-ით"]
+      },
+      {
+        id: "ex_word_2",
+        topicId: "word",
+        title: "ჩემი დღის განრიგი",
+        goal: "მარკირებული სიებისა და შრიფტის სტილების (Bold, Italic, Underline) გამოყენება.",
+        steps: [
+          "დაწერე სათაური „ჩემი დღის განრიგი“ და გაუსვი ხაზი (Underline).",
+          "მარკირებული სიით (Bullets) ჩამოწერე დღის 6 ძირითადი აქტივობა.",
+          "დროის მაჩვენებლები გაამუქე (Bold), ხოლო საყვარელი საქმიანობა დახარე (Italic)."
+        ],
+        expectedResult: "სტრუქტურირებული და ადვილად წასაკითხი დღის განრიგი.",
+        checklist: ["გამოვიყენე Bullets სია", "გამოვიყენე Bold, Italic და Underline", "შევინახე დოკუმენტი"]
+      },
+      {
+        id: "ex_word_3",
+        topicId: "word",
+        title: "მოსაწვევი ბარათი სასკოლო ღონისძიებაზე",
+        goal: "ტექსტის ფერების, სწორებისა და გრაფიკული ფიგურების შეხამება.",
+        steps: [
+          "აირჩიე ფერადი შრიფტი და ცენტრში გასწორება.",
+          "მიუთითე ღონისძიების დასახელება, თარიღი, დრო და ადგილი.",
+          "Insert → Shapes-დან დაამატე ვარსკვლავი ან ჩარჩო და შეინახე."
+        ],
+        expectedResult: "მიმზიდველი სასკოლო მოსაწვევი ბარათი.",
+        checklist: ["მივუთითე ყველა საჭირო ინფორმაცია", "გამოვიყენე ფერები და ცენტრალური სწორება", "დავამატე ფიგურა"]
+      },
+
+      // Excel (3)
+      {
+        id: "ex_excel_1",
+        topicId: "excel",
+        title: "კლასის ბიბლიოთეკის აღრიცხვა",
+        goal: "ცხრილის შედგენა, =SUM ფუნქციის გამოყენება და დიაგრამის აგება.",
+        steps: [
+          "A1 უჯრაში ჩაწერე „წიგნის ჟანრი“, B1-ში — „რაოდენობა“.",
+          "შეიტანე 4 ჟანრი (ზღაპრები, სათავგადასავლო, ენციკლოპედია, ლექსები) და მათი რაოდენობები.",
+          "B6 უჯრაში გამოთვალე წიგნების საერთო ჯამი ფორმულით =SUM(B2:B5).",
+          "მონიშნე ცხრილი და Insert → Charts-დან ააგე სვეტოვანი დიაგრამა."
+        ],
+        expectedResult: "გაფორმებული ცხრილი ავტომატური ჯამითა და სვეტოვანი დიაგრამით.",
+        checklist: ["შევავსე ცხრილი მონაცემებით", "გამოვიყენე =SUM ფუნქცია", "ავაგე სვეტოვანი დიაგრამა"]
+      },
+      {
+        id: "ex_excel_2",
+        topicId: "excel",
+        title: "ამინდის კვირის დღიური",
+        goal: "საშუალო ტემპერატურის გამოთვლა =AVERAGE ფუნქციის გამოყენებით.",
+        steps: [
+          "A სვეტში ჩაწერე კვირის 7 დღე, B სვეტში — დღის ტემპერატურა.",
+          "ცხრილის ბოლოს გამოთვალე კვირის საშუალო ტემპერატურა ფორმულით =AVERAGE(B2:B8).",
+          "გააფორმე ცხრილი საზღვრებით (Borders)."
+        ],
+        expectedResult: "ტემპერატურის ცხრილი გამოთვლილი საშუალო მაჩვენებლით.",
+        checklist: ["შევიტანე 7 დღის მონაცემი", "გამოვიყენე =AVERAGE ფუნქცია", "გავაფორმე ცხრილი"]
+      },
+      {
+        id: "ex_excel_3",
+        topicId: "excel",
+        title: "სასკოლო ნივთების საყიდლების სია",
+        goal: "მარტივი გამრავლებისა (=B2*C2) და შეკრების ფორმულების გამოყენება.",
+        steps: [
+          "შექმენი სვეტები: ნივთი, ფასი, რაოდენობა, სულ თანხა.",
+          "ჩაწერე 4 ნივთი (რვეული, კალამი, ფანქარი, სახაზავი), მათი ფასი და რაოდენობა.",
+          "„სულ თანხა“ სვეტში გამოიყენე ფორმულა =B2*C2, ბოლოს კი დააჯამე =SUM ფუნქციით."
+        ],
+        expectedResult: "სრულად ავტომატიზებული საყიდლების ბიუჯეტის ცხრილი.",
+        checklist: ["გამოვიყენე გამრავლების ფორმულა", "გამოვთვალე საერთო ჯამი =SUM-ით", "შევინახე სამუშაო წიგნი"]
+      },
+
+      // PowerPoint (3)
+      {
+        id: "ex_ppt_1",
+        topicId: "ppt",
+        title: "4-სლაიდიანი პრეზენტაცია: ჩემი საყვარელი წიგნი",
+        goal: "სტრუქტურირებული პრეზენტაციის შექმნა დიზაინის თემისა და ანიმაციების გამოყენებით.",
+        steps: [
+          "სლაიდი 1: სათაური „ჩემი საყვარელი წიგნი“ და შენი სახელი/გვარი.",
+          "სლაიდი 2: წიგნის ავტორი და მთავარი გმირები (ჩამონათვალით).",
+          "სლაიდი 3: წიგნის მოკლე შინაარსი და ილუსტრაცია.",
+          "სლაიდი 4: რატომ ვურჩევ სხვებს ამ წიგნის წაკითხვას.",
+          "შეარჩიე Design თემა, დაამატე Transitions და შეამოწმე ჩვენება F5-ით."
+        ],
+        expectedResult: "ოთხსლაიდიანი, ვიზუალურად გამართული პრეზენტაცია გადასვლის ეფექტებით.",
+        checklist: ["შევქმენი 4 სლაიდი", "გამოვიყენე Design თემა და Transitions", "შევამოწმე პრეზენტაცია F5 რეჟიმში"]
+      },
+      {
+        id: "ex_ppt_2",
+        topicId: "ppt",
+        title: "კომპიუტერის ნაწილები",
+        goal: "Layout განლაგებებისა და სურათების სწორად გამოყენება.",
+        steps: [
+          "შექმენი 4 სლაიდი: 1) სათაური; 2) მონიტორი და სისტემური ბლოკი; 3) კლავიატურა და მაუსი; 4) პრინტერი და დინამიკები.",
+          "გამოიყენე Two Content განლაგება, რათა ერთ მხარეს იყოს სურათი, მეორე მხარეს კი მოკლე განმარტება.",
+          "დაამატე ანიმაცია სურათებს."
+        ],
+        expectedResult: "სასწავლო პრეზენტაცია მკაფიო ილუსტრაციებითა და ანიმაციებით.",
+        checklist: ["გამოვიყენე შესაბამისი Layout", "დავამატე სურათები და მოკლე ტექსტი", "მივანიჭე ანიმაცია"]
+      },
+      {
+        id: "ex_ppt_3",
+        topicId: "ppt",
+        title: "გავუფრთხილდეთ ბუნებას!",
+        goal: "ეკოლოგიურ თემაზე დამაჯერებელი ვიზუალური პრეზენტაციის მომზადება.",
+        steps: [
+          "მოამზადე 4 სლაიდი ბუნების დაცვის 3 მთავარ წესზე.",
+          "გამოიყენე დიდი შრიფტი (მინიმუმ 24pt) და მაღალი კონტრასტის ფერები.",
+          "წარუდგინე პრეზენტაცია ოჯახის წევრებს ან კლასს."
+        ],
+        expectedResult: "ადვილად წასაკითხი, შთამბეჭდავი ეკო-პრეზენტაცია.",
+        checklist: ["ტექსტი მოკლე და მკაფიოა", "გამოვიყენე მწვანე ტონალობის დიზაინი", "დავამატე სლაიდებს შორის გადასვლა"]
+      },
+
+      // Scratch (3)
+      {
+        id:"ex_scratch_1", topicId:"scratch", title:"პერსონაჟის პირველი მოძრაობა", goal:"მოვლენისა და მოძრაობის ბლოკებით მარტივი პროგრამის შექმნა.", steps:["გახსენი Scratch და აირჩიე პერსონაჟი.","Events კატეგორიიდან გადაიტანე „როცა მწვანე დროშას დააჭერ“.","Motion კატეგორიიდან მიამაგრე „10 ნაბიჯით გადაადგილდი“.","დააჭირე მწვანე დროშას და შეცვალე ნაბიჯების რაოდენობა.","შეინახე პროექტი სახელით First_Move."], expectedResult:"მწვანე დროშაზე დაჭერისას პერსონაჟი გადაადგილდება.", checklist:["ავირჩიე სპრაიტი","გამოვიყენე მოვლენის ბლოკი","დავამატე მოძრაობის ბრძანება","გავტესტე პროგრამა"]
+      },
+      {
+        id:"ex_scratch_2", topicId:"scratch", title:"მოლაპარაკე პერსონაჟი", goal:"გარეგნობისა და მოვლენის ბლოკებით მოკლე ინტერაქტიული სცენის შექმნა.", steps:["აირჩიე პერსონაჟი და ფონი.","დაამატე მწვანე დროშის მოვლენის ბლოკი.","Looks კატეგორიიდან დაამატე „გამარჯობა! თქვი 2 წამის განმავლობაში“.","დაამატე ხმის ბლოკი სურვილისამებრ.","გაუშვი პროგრამა და შეამოწმე ტექსტისა და ხმის თანმიმდევრობა."], expectedResult:"პერსონაჟი სცენაზე მისალმებას ამბობს.", checklist:["შევარჩიე ფონი და პერსონაჟი","გამოვიყენე Looks ბლოკი","პროგრამა სწორად იწყება","შედეგი შევამოწმე"]
+      },
+      {
+        id:"ex_scratch_3", topicId:"scratch", title:"მოძრაობა გამეორებით", goal:"ციკლის (Repeat) გამოყენებით განმეორებადი მოქმედების შექმნა.", steps:["აირჩიე სპრაიტი და დაამატე მწვანე დროშის მოვლენა.","Control კატეგორიიდან გადაიტანე Repeat ბლოკი.","Repeat-ის შიგნით მოათავსე 10 ნაბიჯით გადაადგილების ბლოკი და 15 გრადუსით მობრუნება.","გაუშვი პროგრამა და დააკვირდი მოძრაობის ტრაექტორიას.","შეცვალე გამეორების რაოდენობა და შეადარე შედეგები."], expectedResult:"პერსონაჟი განმეორებით გადაადგილდება და ტრიალებს.", checklist:["გამოვიყენე Repeat","ბლოკები სწორად დავაკავშირე","შევცვალე გამეორების რაოდენობა","შევადარე შედეგები"]
+      }
+    ];
+
+    /* ========================================================================
+       4. შეფასების რუბრიკები (7 თემა × 5 კრიტერიუმი × 4 დონე)
+       ======================================================================== */
+    const RUBRICS_DATA = {
+      paint: {
+        title: "შეფასების რუბრიკა — გრაფიკული რედაქტორი Paint",
+        criteria: [
+          {
+            name: "ინსტრუმენტების სწორად გამოყენება",
+            levels: {
+              4: "თავისუფლად და ზუსტად იყენებს ფანქარს, ფუნჯებს, საშლელსა და გეომეტრიულ ფიგურებს.",
+              3: "იყენებს ძირითად ინსტრუმენტებს, თუმცა ზოგჯერ სჭირდება მცირე კორექტირება.",
+              2: "იყენებს მხოლოდ 1–2 მარტივ ინსტრუმენტს, უჭირს ფიგურების ზუსტი აგება.",
+              1: "უჭირს ინსტრუმენტების შერჩევა და გამოყენება დახმარების გარეშე."
+            }
+          },
+          {
+            name: "ფერების შერჩევა და ჩასხმა (Fill)",
+            levels: {
+              4: "ფერები ჰარმონიულადაა შერჩეული; ყველა კონტური შეკრულია და საღებავი არ იღვრება.",
+              3: "ფერები კარგადაა შერჩეული, აღინიშნება 1 უმნიშვნელო უზუსტობა ჩასხმისას.",
+              2: "ზოგიერთი ფიგურა შეუვსებელია ან საღებავი გადმოსულია კონტურიდან.",
+              1: "ფერით შევსება არ არის გამოყენებული ან ნახატი დაუსრულებელია."
+            }
+          },
+          {
+            name: "კომპოზიცია და შემოქმედებითობა",
+            levels: {
+              4: "ნახატი ორიგინალურია, დეტალურადაა დამუშავებული და სრულად პასუხობს თემას.",
+              3: "ნახატი თემატურია და აქვს საინტერესო დეტალები.",
+              2: "კომპოზიცია ძალიან მარტივია, აკლია დეტალები.",
+              1: "ნახატი არ შეესაბამება დავალების თემას."
+            }
+          },
+          {
+            name: "რედაქტირების ფუნქციების ცოდნა",
+            levels: {
+              4: "ეფექტურად იყენებს Select, Copy/Paste და Undo (Ctrl+Z) ფუნქციებს.",
+              3: "იყენებს Undo-სა და მონიშვნას საჭიროების შემთხვევაში.",
+              2: "იშვიათად იყენებს რედაქტირების ინსტრუმენტებს.",
+              1: "არ იცნობს რედაქტირების ინსტრუმენტებს."
+            }
+          },
+          {
+            name: "ფაილის სწორად შენახვა",
+            levels: {
+              4: "დამოუკიდებლად ინახავს ნახატს სწორ საქაღალდეში, შესაბამისი სახელითა და PNG/JPG ფორმატით.",
+              3: "ინახავს ფაილს სწორ ფორმატში მცირე მითითებით.",
+              2: "ინახავს ფაილს, მაგრამ არ არქმევს შესაბამის სახელს.",
+              1: "ვერ ახერხებს ნამუშევრის შენახვას."
+            }
+          }
+        ]
+      },
+      paint3d: {
+        title: "შეფასების რუბრიკა — გრაფიკული რედაქტორი Paint 3D",
+        criteria: [
+          {
+            name: "3D ფიგურების შექმნა და კომბინირება",
+            levels: {
+              4: "ოსტატურად აერთიანებს სხვადასხვა 3D ფიგურას ერთიანი მოცულობითი ობიექტის შესაქმნელად.",
+              3: "იყენებს რამდენიმე 3D ფიგურას თემატური მოდელის ასაწყობად.",
+              2: "იყენებს მხოლოდ 1–2 მარტივ 3D ფიგურას ერთმანეთთან დაუკავშირებლად.",
+              1: "ვერ ქმნის სამგანზომილებიან ფიგურებს."
+            }
+          },
+          {
+            name: "ობიექტების ბრუნვა და განლაგება X/Y/Z ღერძებზე",
+            levels: {
+              4: "ზუსტად ათავსებს ობიექტებს სიღრმეში (Z-ღერძზე) და ამოწმებს მოდელს ყველა რაკურსიდან.",
+              3: "სწორად აბრუნებს ობიექტებს, აღინიშნება მცირე აცდენა სიღრმეში.",
+              2: "უჭირს ობიექტების გასწორება სივრცეში, ნაწილები ერთმანეთს სცდება.",
+              1: "არ იყენებს სივრცეში ბრუნვისა და გადაადგილების ღერძებს."
+            }
+          },
+          {
+            name: "ფერები, მატერიალები და სტიკერები",
+            levels: {
+              4: "შემოქმედებითად იყენებს ფერებს, მატერიალებს (Matte/Gloss/Metal) და სტიკერებს.",
+              3: "იყენებს ფერებსა და ერთ-ერთ მატერიალს ან სტიკერს.",
+              2: "იყენებს მხოლოდ სტანდარტულ ფერებს მატერიალების გარეშე.",
+              1: "ობიექტი გაუფერადებელია."
+            }
+          },
+          {
+            name: "დამოუკიდებლობა და შემოქმედებითობა",
+            levels: {
+              4: "დავალებას ასრულებს სრულიად დამოუკიდებლად, ორიგინალური იდეებით.",
+              3: "ასრულებს დამოუკიდებლად, საჭიროებს მხოლოდ ერთ მცირე მინიშნებას.",
+              2: "სჭირდება მასწავლებლის ხშირი დახმარება.",
+              1: "ვერ ასრულებს დავალებას დამოუკიდებლად."
+            }
+          },
+          {
+            name: "3D მოდელის შენახვა",
+            levels: {
+              4: "სწორად ინახავს ნამუშევარს 3D მოდელის (.glb) ან პროექტის ფორმატში.",
+              3: "ინახავს პროექტს მცირე დახმარებით.",
+              2: "ინახავს მხოლოდ 2D სურათის სახით.",
+              1: "ფაილი არ არის შენახული."
+            }
+          }
+        ]
+      },
+      play: {
+        title: "შეფასების რუბრიკა — პროგრამა „ვსწავლობთ თამაშით“",
+        criteria: [
+          {
+            name: "სცენარისა და სტრუქტურის გამართულობა",
+            levels: {
+              4: "სცენებს აქვს მკაფიო ლოგიკური თანმიმდევრობა, საინტერესო სიუჟეტი და სასწავლო მიზანი.",
+              3: "სცენები დაკავშირებულია ერთმანეთთან და პასუხობს თემას.",
+              2: "სცენებს შორის კავშირი სუსტია ან ამბავი დაუსრულებელია.",
+              1: "შექმნილია მხოლოდ ერთი შემთხვევითი სცენა სცენარის გარეშე."
+            }
+          },
+          {
+            name: "ფონებისა და პერსონაჟების შერჩევა",
+            levels: {
+              4: "ფონები, პერსონაჟები და მათი ზომები იდეალურად შეესაბამება ერთმანეთს.",
+              3: "პერსონაჟები კარგადაა შერჩეული, აღინიშნება ზომის მცირე შეუსაბამობა.",
+              2: "ობიექტები გადატვირთულია ან არ შეესაბამება ფონს.",
+              1: "გამოყენებულია მინიმალური, შეუსაბამო ელემენტები."
+            }
+          },
+          {
+            name: "ინტერაქტიული დიალოგები და კითხვები",
+            levels: {
+              4: "სასაუბრო ღრუბლები გამართული ქართულითაა შედგენილი და ქმნის საინტერესო თამაშს.",
+              3: "დიალოგები გასაგებია და შეესაბამება სცენას.",
+              2: "ტექსტი ძალიან მწირია ან აქვს ბევრი შეცდომა.",
+              1: "დიალოგები და კითხვები არ არის დამატებული."
+            }
+          },
+          {
+            name: "შემოქმედებითი მიდგომა",
+            levels: {
+              4: "ნამუშევარი გამოირჩევა ორიგინალური იდეითა და მაღალი ჩართულობით.",
+              3: "ჩანს მოსწავლის შემოქმედებითი მცდელობა.",
+              2: "ნამუშევარი შაბლონურია.",
+              1: "არ ჩანს შემოქმედებითი მიდგომა."
+            }
+          },
+          {
+            name: "შენახვა და წარდგენა",
+            levels: {
+              4: "ინახავს პროექტს და თავდაჯერებულად, საინტერესოდ წარუდგენს კლასს.",
+              3: "ინახავს და წარადგენს ნამუშევარს მცირე დახმარებით.",
+              2: "უჭირს საკუთარი ნამუშევრის ახსნა წარდგენისას.",
+              1: "არ ინახავს და ვერ წარადგენს ნამუშევარს."
+            }
+          }
+        ]
+      },
+      word: {
+        title: "შეფასების რუბრიკა — Microsoft Word",
+        criteria: [
+          {
+            name: "ტექსტის აკრეფა და მართლწერა",
+            levels: {
+              4: "ტექსტი აკრეფილია გამართული ქართული შრიფტით, სასვენი ნიშნებისა და დაშორებების დაცვით.",
+              3: "ტექსტი გამართულია, გვხვდება 1–2 უმნიშვნელო ბეჭდვითი შეცდომა.",
+              2: "გვხვდება ბევრი ზედმეტი გამოტოვება ან კლავიატურის არასწორი გამოყენება.",
+              1: "ტექსტი ნაწილობრივაა აკრეფილი და ძნელად იკითხება."
+            }
+          },
+          {
+            name: "შრიფტისა და აბზაცის ფორმატირება",
+            levels: {
+              4: "ზუსტად იყენებს შრიფტის ზომას, ფერს, Bold/Italic/Underline-სა და სწორებას.",
+              3: "იყენებს ძირითად ფორმატირებას სათაურისა და ტექსტის გამოსაყოფად.",
+              2: "ფორმატირება მინიმალურია ან არაერთგვაროვანი.",
+              1: "ტექსტი საერთოდ არ არის დაფორმატებული."
+            }
+          },
+          {
+            name: "სათაურები და სიები",
+            levels: {
+              4: "სათაური მკაფიოდაა გამოყოფილი, ჩამონათვალი გაფორმებულია Bullets ან Numbering სიით.",
+              3: "გამოყენებულია სათაური და სია მცირე ხარვეზით.",
+              2: "სია შექმნილია ხელით (ტირეებით) და არა სიის ინსტრუმენტით.",
+              1: "დოკუმენტს არ აქვს სათაური და სია."
+            }
+          },
+          {
+            name: "სურათის ჩასმა და განლაგება",
+            levels: {
+              4: "ჩასმულია თემატური სურათი, ზომა და Wrap Text ზუსტადაა მორგებული ტექსტთან.",
+              3: "სურათი ჩასმულია და პასუხობს თემას.",
+              2: "სურათი არღვევს ტექსტის განლაგებას.",
+              1: "სურათი არ არის ჩასმული."
+            }
+          },
+          {
+            name: "დოკუმენტის შენახვა (.docx)",
+            levels: {
+              4: "დამოუკიდებლად ინახავს ფაილს სწორი სახელითა და .docx ფორმატში.",
+              3: "ინახავს ფაილს მცირე მითითებით.",
+              2: "ფაილი შენახულია არასათანადო ადგილას.",
+              1: "დოკუმენტი არ არის შენახული."
+            }
+          }
+        ]
+      },
+      excel: {
+        title: "შეფასების რუბრიკა — Microsoft Excel",
+        criteria: [
+          {
+            name: "ცხრილის სტრუქტურა და მონაცემების შეტანა",
+            levels: {
+              4: "სვეტები და სტრიქონები ლოგიკურადაა დასათაურებული, მონაცემები ზუსტადაა შეტანილი უჯრებში.",
+              3: "ცხრილი გამართულია, აქვს მცირე ვიზუალური უზუსტობა.",
+              2: "მონაცემები არეულია ერთ უჯრაში ან აკლია სათაურები.",
+              1: "ცხრილი არასრულია."
+            }
+          },
+          {
+            name: "ფორმულებისა და ფუნქციების (SUM/AVERAGE) გამოყენება",
+            levels: {
+              4: "სწორად იყენებს ტოლობის ნიშანს (=) და ფუნქციებს (=SUM, =AVERAGE) ზუსტი გამოთვლისთვის.",
+              3: "იყენებს ფორმულას სწორად, თუმცა ერთ უჯრაში საჭიროებს შემოწმებას.",
+              2: "პასუხები ჩაწერილია ხელით (კალკულატორით) ფორმულის გარეშე.",
+              1: "ფორმულები არ არის გამოყენებული."
+            }
+          },
+          {
+            name: "დიაგრამის შექმნა და წაკითხვადობა",
+            levels: {
+              4: "აგებულია შესაბამისი ტიპის დიაგრამა მკაფიო სათაურითა და ზუსტი მონაცემებით.",
+              3: "დიაგრამა აგებულია სწორად, აკლია მხოლოდ სათაური.",
+              2: "დიაგრამაში მონიშნულია არასწორი უჯრები.",
+              1: "დიაგრამა არ არის შექმნილი."
+            }
+          },
+          {
+            name: "ცხრილის ფორმატირება",
+            levels: {
+              4: "გამოყენებულია საზღვრები (Borders), ფერები და სვეტების სიგანე მორგებულია ტექსტზე.",
+              3: "ცხრილი აკურატულად გამოიყურება.",
+              2: "ტექსტი უჯრებში მოჭრილია სვეტის სივიწროვის გამო.",
+              1: "ცხრილი არ არის გაფორმებული."
+            }
+          },
+          {
+            name: "სამუშაო წიგნის შენახვა",
+            levels: {
+              4: "დამოუკიდებლად ინახავს .xlsx ფაილს შესაბამისი სახელით.",
+              3: "ინახავს ფაილს მცირე დახმარებით.",
+              2: "ინახავს უსახელო ფაილს.",
+              1: "ფაილი არ არის შენახული."
+            }
+          }
+        ]
+      },
+      ppt: {
+        title: "შეფასების რუბრიკა — Microsoft PowerPoint",
+        criteria: [
+          {
+            name: "სლაიდების სტრუქტურა და განლაგება (Layout)",
+            levels: {
+              4: "ყველა სლაიდს (სატიტულოს ჩათვლით) შერჩეული აქვს შესაბამისი Layout და ლოგიკური თანმიმდევრობა.",
+              3: "სლაიდების რაოდენობა და სტრუქტურა პასუხობს დავალებას.",
+              2: "ყველა სლაიდზე გამოყენებულია ერთი და იგივე არასათანადო განლაგება.",
+              1: "პრეზენტაცია დაუსრულებელია."
+            }
+          },
+          {
+            name: "ტექსტის ხარისხი და წაკითხვადობა",
+            levels: {
+              4: "ტექსტი მოკლე, მკაფიო და გამართულია; შრიფტის ზომა და ფერი ადვილად იკითხება.",
+              3: "ტექსტი გასაგებია, ზოგან ოდნავ გრძელი.",
+              2: "სლაიდები გადატვირთულია გრძელი აბზაცებით ან პატარა შრიფტით.",
+              1: "ტექსტი ძნელად იკითხება ან ბევრი შეცდომაა."
+            }
+          },
+          {
+            name: "ვიზუალური გაფორმება და სურათები",
+            levels: {
+              4: "შერჩეულია ერთიანი Design თემა და მაღალი ხარისხის თემატური გამოსახულებები.",
+              3: "გამოყენებულია დიზაინი და სურათები.",
+              2: "სურათები ფარავს ტექსტს ან არ შეესაბამება შინაარსს.",
+              1: "პრეზენტაცია ვიზუალურად გაუფორმებელია."
+            }
+          },
+          {
+            name: "გადასვლები (Transitions) და ანიმაციები",
+            levels: {
+              4: "გადასვლები და ანიმაციები გამოყენებულია ზომიერად და ემსახურება შინაარსის უკეთ აღქმას.",
+              3: "დამატებულია სლაიდებს შორის გადასვლები.",
+              2: "ანიმაციები ზედმეტად ბევრია და ფანტავს ყურადღებას.",
+              1: "არ არის გამოყენებული გადასვლები და ანიმაციები."
+            }
+          },
+          {
+            name: "პრეზენტაციის ჩვენება (Slide Show)",
+            levels: {
+              4: "რთავს ჩვენებას (F5) და თავისუფლად, გამართულად წარადგენს თემას.",
+              3: "წარადგენს პრეზენტაციას მცირე ღელვით.",
+              2: "მხოლოდ კითხულობს სლაიდზე დაწერილ ტექსტს.",
+              1: "ვერ ახერხებს პრეზენტაციის ჩვენებას."
+            }
+          }
+        ]
+      },
+      scratch: {
+        title:"შეფასების რუბრიკა — ვიზუალური პროგრამირების გარემო Scratch",
+        criteria:[
+          {name:"პროგრამირების ბლოკების შერჩევა და დაკავშირება",levels:{4:"დამოუკიდებლად არჩევს შესაბამის ბლოკებს და ქმნის გამართულ სკრიპტს.",3:"ძირითადად სწორად არჩევს და აკავშირებს ბლოკებს; აქვს მცირე უზუსტობა.",2:"იყენებს რამდენიმე ბლოკს, თუმცა კავშირები ან თანმიმდევრობა ხშირად არასწორია.",1:"ვერ არჩევს საჭირო ბლოკებს და ვერ ქმნის მოქმედ სკრიპტს."}},
+          {name:"მოვლენების, მოძრაობისა და მართვის გამოყენება",levels:{4:"მიზნობრივად იყენებს მოვლენებს, მოძრაობასა და ციკლებს.",3:"იყენებს მოვლენებსა და მოძრაობას; მართვის ბლოკებს ნაწილობრივ იყენებს.",2:"იყენებს მხოლოდ მარტივ ბრძანებებს მასწავლებლის დახმარებით.",1:"ვერ იყენებს პროგრამის დაწყებისა და მართვის ბლოკებს."}},
+          {name:"სპრაიტებისა და სცენის დიზაინი",levels:{4:"კრეატიულად არჩევს სპრაიტებს, ფონსა და კოსტიუმებს; დიზაინი შეესაბამება იდეას.",3:"არჩევს შესაბამის სპრაიტსა და ფონს; დიზაინი დასრულებულია.",2:"იყენებს მხოლოდ საწყის სპრაიტსა და ფონს; დიზაინი ნაწილობრივ დასრულებულია.",1:"ვერ არჩევს ან ვერ მართავს პროექტის ვიზუალურ ელემენტებს."}},
+          {name:"პროექტის ტესტირება და გაუმჯობესება",levels:{4:"რამდენჯერმე ამოწმებს პროექტს, პოულობს შეცდომებს და აუმჯობესებს კოდს.",3:"ამოწმებს პროექტს და ასწორებს აღმოჩენილ ძირითად შეცდომებს.",2:"ამოწმებს მხოლოდ ერთხელ და საჭიროებს მითითებებს შეცდომების გამოსასწორებლად.",1:"არ ამოწმებს პროექტს ან ვერ ასწორებს აშკარა შეცდომებს."}},
+          {name:"შემოქმედებითობა და დავალების დასრულება",levels:{4:"ქმნის ორიგინალურ, სრულყოფილ და დავალების მიზანთან შესაბამის პროექტს.",3:"ასრულებს დავალებას და ამატებს რამდენიმე დამოუკიდებელ იდეას.",2:"ასრულებს დავალების ნაწილს; პროექტს აკლია მნიშვნელოვანი ელემენტები.",1:"პროექტი დაუსრულებელია ან არ შეესაბამება დავალებას."}}
+        ]
+      }
+    };
+
+    /* ========================================================================
+       5. ჯილდოების (Badges) კონფიგურაცია
+       ======================================================================== */
+    const BADGES_CONFIG = [
+      { id: "first_step", icon: "🚀", title: "პირველი ნაბიჯი", desc: "შეისწავლე პირველი სასწავლო თემა", check: (p) => p.studiedTopics.length >= 1 },
+      { id: "paint_master", icon: "🎨", title: "ახალგაზრდა მხატვარი", desc: "დააგროვე 80%+ Paint-ის ქვიზში", check: (p) => (p.quizScores.paint || 0) >= 80 },
+      { id: "paint3d_master", icon: "🧊", title: "3D არქიტექტორი", desc: "დააგროვე 80%+ Paint 3D-ის ქვიზში", check: (p) => (p.quizScores.paint3d || 0) >= 80 },
+      { id: "play_master", icon: "🎮", title: "თამაშების შემქმნელი", desc: "დააგროვე 80%+ „ვსწავლობთ თამაშით“ ქვიზში", check: (p) => (p.quizScores.play || 0) >= 80 },
+      { id: "word_master", icon: "📝", title: "ტექსტის ოსტატი", desc: "დააგროვე 80%+ Word-ის ქვიზში", check: (p) => (p.quizScores.word || 0) >= 80 },
+      { id: "excel_master", icon: "📊", title: "ცხრილების ანალიტიკოსი", desc: "დააგროვე 80%+ Excel-ის ქვიზში", check: (p) => (p.quizScores.excel || 0) >= 80 },
+      { id: "ppt_master", icon: "📽️", title: "პრეზენტაციის ვარსკვლავი", desc: "დააგროვე 80%+ PowerPoint-ის ქვიზში", check: (p) => (p.quizScores.ppt || 0) >= 80 },
+      { id: "scratch_master", icon: "🧩", title: "კოდის არქიტექტორი", desc: "დააგროვე 80%+ Scratch-ის ქვიზში", check: (p) => (p.quizScores.scratch || 0) >= 80 },
+      { id: "practical_hero", icon: "🛠️", title: "პრაქტიკოსი მკვლევარი", desc: "შეასრულე მინიმუმ 6 პრაქტიკული დავალება", check: (p) => p.completedExercises.length >= 6 },
+      { id: "grand_explorer", icon: "🏆", title: "ციფრული სამყაროს მკვლევარი", desc: "შეისწავლე ყველა თემა და გაიარე 7-ვე ქვიზი", check: (p) => p.studiedTopics.length === 7 && Object.keys(p.quizScores).length === 7 }
+    ];
+
+    /* ========================================================================
+       6. აპლიკაციის მდგომარეობა (State) და LocalStorage მართვა
+       ======================================================================== */
+    const STORAGE_KEY = "digital_explorers_ka_v1";
+
+    let appState = {
+      currentView: "home",
+      selectedTopicId: "paint",
+      exerciseFilter: "all",
+      rubricTopicId: "paint",
+      rubricSelections: {}, // { paint: { 0: 4, 1: 3 ... } }
+      quizSession: null, // აქტიური ქვიზის მდგომარეობა
+      progress: loadProgress()
+    };
+
+    function handleActivationKey(event, actionFn) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        actionFn();
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            studiedTopics: Array.isArray(parsed.studiedTopics) ? parsed.studiedTopics : [],
+            quizScores: parsed.quizScores && typeof parsed.quizScores === "object" ? parsed.quizScores : {},
+            completedExercises: Array.isArray(parsed.completedExercises) ? parsed.completedExercises : []
+          };
+        }
+      } catch (e) {
+        console.warn("LocalStorage წაკითხვის შეცდომა:", e);
+      }
+      return {
+        studiedTopics: [],
+        quizScores: {},
+        completedExercises: []
+      };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.progress));
+      } catch (e) {
+        console.warn("LocalStorage შენახვის შეცდომა:", e);
+      }
+    }
+
+    function calculateOverallProgress() {
+      // 7 თემა + 7 ქვიზი + 21 სავარჯიშო = 35 ერთეული
+      const topicsDone = appState.progress.studiedTopics.length;
+      const quizzesDone = Object.keys(appState.progress.quizScores).length;
+      const exercisesDone = appState.progress.completedExercises.length;
+      const total = topicsDone + quizzesDone + exercisesDone;
+      return Math.round((total / 35) * 100);
+    }
+
+    /* ========================================================================
+       7. მოდალური ფანჯრები (alert/confirm-ის ნაცვლად)
+       ======================================================================== */
+    function showModal(title, message, buttons) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMessage").textContent = message;
+      const actionsEl = document.getElementById("modalActions");
+      actionsEl.innerHTML = "";
+      buttons.forEach(btn => {
+        const b = document.createElement("button");
+        b.className = `btn ${btn.cls || "btn-primary"}`;
+        b.textContent = btn.label;
+        b.onclick = () => {
+          closeModal();
+          if (btn.onClick) btn.onClick();
+        };
+        actionsEl.appendChild(b);
+      });
+      document.getElementById("customModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("customModal").classList.remove("show");
+    }
+
+    /* ========================================================================
+       8. ნავიგაცია და მობილური მენიუ
+       ======================================================================== */
+    function toggleMobileMenu() {
+      document.getElementById("navLinks").classList.toggle("open");
+    }
+
+    function navigateTo(view, param = null) {
+      appState.currentView = view;
+      if (view === "topic-detail" && param) {
+        appState.selectedTopicId = param;
+      }
+      if (view === "quizzes" && param) {
+        startQuiz(param);
+        updateNavHighlight("quizzes");
+        document.getElementById("navLinks").classList.remove("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (view === "exercises" && param) {
+        appState.exerciseFilter = param;
+      }
+      if (view === "rubrics" && param) {
+        appState.rubricTopicId = param;
+      }
+
+      const navGroup = view === "topic-detail" ? "topics" : view;
+      updateNavHighlight(navGroup);
+      document.getElementById("navLinks").classList.remove("open");
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateNavHighlight(activeKey) {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === activeKey);
+      });
+    }
+
+    /* ========================================================================
+       9. მთავარი რენდერერი
+       ======================================================================== */
+    function renderApp() {
+      const root = document.getElementById("appRoot");
+      switch (appState.currentView) {
+        case "home":
+          root.innerHTML = renderHomeView();
+          break;
+        case "topics":
+          root.innerHTML = renderTopicsView();
+          break;
+        case "topic-detail":
+          root.innerHTML = renderTopicDetailView(appState.selectedTopicId);
+          break;
+        case "quizzes":
+          root.innerHTML = renderQuizzesView();
+          break;
+        case "exercises":
+          root.innerHTML = renderExercisesView();
+          break;
+        case "rubrics":
+          root.innerHTML = renderRubricsView();
+          break;
+        case "progress":
+          root.innerHTML = renderProgressView();
+          break;
+        default:
+          root.innerHTML = renderHomeView();
+      }
+    }
+
+    /* ========================================================================
+       10. I ბლოკი — მთავარი გვერდი
+       ======================================================================== */
+    function renderHomeView() {
+      const overall = calculateOverallProgress();
+      const studiedCount = appState.progress.studiedTopics.length;
+      const quizzesCount = Object.keys(appState.progress.quizScores).length;
+      const exCount = appState.progress.completedExercises.length;
+
+      return `
+        <div class="section-fade home-view-backdrop">
+          <div class="home-view-content">
+            <section class="hero-banner">
+              <div>
+                <span class="hero-tag">II–VI კლასები • კომპიუტერული ტექნოლოგიები</span>
+                <h1>ციფრული სამყაროს მკვლევარები</h1>
+                <div class="hero-subtitle">„ისწავლე, ივარჯიშე, შეამოწმე და აღმოაჩინე ციფრული შესაძლებლობები!“</div>
+                <p class="hero-desc">
+                  კეთილი იყოს შენი მობრძანება ინტერაქტიულ სასწავლო პლატფორმაზე! აქ შენ დამოუკიდებლად შეისწავლი საინტერესო კომპიუტერულ პროგრამებს, შეასრულებ შემოქმედებით სავარჯიშოებს, გაივლი სახალისო ქვიზებს და დააგროვებ ციფრულ ჯილდოებს.
+                </p>
+                <div class="hero-actions">
+                  <button class="btn-hero-light" onclick="navigateTo('topics')">დაიწყე სწავლა →</button>
+                  <button class="btn-hero-glass" onclick="navigateTo('quizzes')">შეამოწმე ცოდნა (ქვიზები)</button>
+                </div>
+              </div>
+              <div class="hero-visual-panel" role="img" aria-label="ციფრული სამყაროს მკვლევარები — ფონური ილუსტრაცია"></div>
+            </section>
+
+            <div class="blocks-grid">
+                <polygon points="120,62 140,95 100,95" fill="#7c3aed"/>
+                <rect x="155" y="64" width="30" height="30" rx="6" fill="#ea580c"/>
+                <rect x="52" y="108" width="136" height="10" rx="5" fill="#cbd5e1"/>
+                <rect x="52" y="123" width="95" height="8" rx="4" fill="#e2e8f0"/>
+                <path d="M95 160 L145 160 L155 182 L85 182 Z" fill="rgba(255,255,255,0.85)"/>
+                <circle cx="198" cy="34" r="18" fill="#fde047"/>
+                <text x="190" y="40" fill="#1e3a8a" font-size="16" font-weight="bold">★</text>
+              </svg>
+            </div>
+          </section>
+
+          <div class="blocks-grid">
+            <div class="block-card" tabindex="0" role="button" onclick="navigateTo('topics')" onkeydown="handleActivationKey(event, () => navigateTo('topics'))">
+              <div>
+                <div class="block-icon" style="background:#e0f2fe; color:#0284c7;">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <h3>1. სასწავლო თემები</h3>
+                <p>7 სრულფასოვანი თემა: Paint, Paint 3D, „ვსწავლობთ თამაშით“, Word, Excel, PowerPoint და Scratch ნაბიჯ-ნაბიჯ ინსტრუქციებით.</p>
+              </div>
+              <span class="block-link" style="color:#0284c7;">თემების გახსნა →</span>
+            </div>
+
+            <div class="block-card" tabindex="0" role="button" onclick="navigateTo('quizzes')" onkeydown="handleActivationKey(event, () => navigateTo('quizzes'))">
+              <div>
+                <div class="block-icon" style="background:#ede9fe; color:#7c3aed;">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <h3>2. ინტერაქტიული ქვიზები</h3>
+                <p>68 მრავალფეროვანი კითხვა (7 ინტერაქტიული ქვიზი) მყისიერი უკუკავშირითა და შედეგების დეტალური განმარტებით.</p>
+              </div>
+              <span class="block-link" style="color:#7c3aed;">ქვიზების დაწყება →</span>
+            </div>
+
+            <div class="block-card" tabindex="0" role="button" onclick="navigateTo('exercises')" onkeydown="handleActivationKey(event, () => navigateTo('exercises'))">
+              <div>
+                <div class="block-icon" style="background:#ffedd5; color:#ea580c;">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </div>
+                <h3>3. პრაქტიკული სავარჯიშოები</h3>
+                <p>21 შემოქმედებითი დავალება (3 დავალება თითოეულ თემაზე) ეტაპობრივი ინსტრუქციითა და თვითშეფასების ჩეკლისტით.</p>
+              </div>
+              <span class="block-link" style="color:#ea580c;">სავარჯიშოებზე გადასვლა →</span>
+            </div>
+
+            <div class="block-card" tabindex="0" role="button" onclick="navigateTo('rubrics')" onkeydown="handleActivationKey(event, () => navigateTo('rubrics'))">
+              <div>
+                <div class="block-icon" style="background:#d1fae5; color:#059669;">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
+                <h3>4. შეფასების რუბრიკები</h3>
+                <p>ოთხდონიანი ინტერაქტიული შეფასების ცხრილები ქულების ავტომატური დათვლითა და შედეგის განმარტებით.</p>
+              </div>
+              <span class="block-link" style="color:#059669;">რუბრიკების ნახვა →</span>
+            </div>
+          </div>
+
+          <div class="mini-progress-card">
+            <div>
+              <h3 style="font-size:1.15rem; font-weight:800; color:#0f172a;">შენი სასწავლო პროგრესი: ${overall}%</h3>
+              <p style="font-size:0.9rem; color:var(--text-muted);">
+                შესწავლილი თემები: <strong>${studiedCount}/7</strong> • გავლილი ქვიზები: <strong>${quizzesCount}/7</strong> • შესრულებული სავარჯიშოები: <strong>${exCount}/21</strong>
+              </p>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${overall}%"></div>
+              </div>
+            </div>
+            <button class="btn btn-outline" onclick="navigateTo('progress')">ჩემი ჯილდოები და პროგრესი</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       11. II ბლოკი — სასწავლო თემები და დეტალური თემა
+       ======================================================================== */
+    function renderTopicsView() {
+      const cardsHtml = TOPICS_DATA.map(topic => {
+        const isStudied = appState.progress.studiedTopics.includes(topic.id);
+        return `
+          <div class="topic-card">
+            <div class="topic-card-banner" style="background:${topic.color};">
+              <div>
+                <span style="font-size:0.8rem; font-weight:700; opacity:0.92; text-transform:uppercase;">თემა ${topic.number}</span>
+                ${isStudied ? `<div style="margin-top:0.35rem;"><span class="badge" style="background:#fff; color:${topic.color};">✓ შესწავლილია</span></div>` : ""}
+              </div>
+              <div>${topic.svgIcon}</div>
+            </div>
+            <div class="topic-card-body">
+              <div>
+                <h3>${topic.title}</h3>
+                <p>${topic.shortDesc}</p>
+              </div>
+              <button class="btn" style="background:${topic.color}; color:#fff; width:100%;" onclick="navigateTo('topic-detail', '${topic.id}')">
+                თემის შესწავლა →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="section-fade">
+          <div class="section-header">
+            <h2>სასწავლო თემები</h2>
+            <p>აირჩიე სასურველი პროგრამა, გაეცანი ნაბიჯ-ნაბიჯ ინსტრუქციებს, ვიზუალურ სქემებსა და ტერმინებს.</p>
+          </div>
+          <div class="topics-grid">${cardsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderTopicDetailView(topicId) {
+      const topic = TOPICS_DATA.find(t => t.id === topicId) || TOPICS_DATA[0];
+      const isStudied = appState.progress.studiedTopics.includes(topic.id);
+      const overall = calculateOverallProgress();
+      const studiedCount = appState.progress.studiedTopics.length;
+      const quizzesCount = Object.keys(appState.progress.quizScores).length;
+      const exCount = appState.progress.completedExercises.length;
+
+      const sectionsHtml = topic.sections.map(sec => `
+        <div class="lesson-block" style="border-left-color:${topic.color};">
+          <h4>${sec.heading}</h4>
+          <ul>
+            ${sec.steps.map(st => `<li>${st}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      const termsHtml = topic.terms.map(item => `
+        <div class="term-item">
+          <strong style="color:${topic.color};">${item.term}</strong>
+          <span>${item.def}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div class="section-fade">
+          <div style="margin-bottom:1.15rem;">
+            <button class="btn btn-outline" onclick="navigateTo('topics')">← ყველა თემაზე დაბრუნება</button>
+          </div>
+
+          <div class="topic-detail-hero" style="background:linear-gradient(125deg, ${topic.color} 0%, #0f172a 185%);">
+            <div>
+              <span class="badge" style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:#fff; margin-bottom:0.55rem;">თემა ${topic.number} / 7</span>
+              <h2 style="font-size:clamp(1.5rem, 3vw, 2rem); font-weight:800; margin-bottom:0.45rem;">${topic.title}</h2>
+              <p style="opacity:0.95; max-width:700px;">${topic.shortDesc}</p>
+            </div>
+            <div>${topic.svgIcon}</div>
+          </div>
+
+          <div class="theory-grid">
+            <div>
+              <div class="content-box">
+                <h3 style="color:${topic.color};">📘 თეორიული მასალა და მოქმედებების ინსტრუქცია</h3>
+                ${sectionsHtml}
+              </div>
+
+              <div class="content-box" style="background:${topic.bgLight}; border-color:${topic.color}45;">
+                <h3 style="color:${topic.color};">💡 პრაქტიკული გამოყენების მაგალითი</h3>
+                <p style="color:#1e293b; font-size:0.98rem;">${topic.practicalExample}</p>
+              </div>
+            </div>
+
+            <div>
+              ${topic.interfaceImage ? `
+                <div class="content-box">
+                  <h3 style="color:${topic.color};">🖥️ პროგრამის რეალური ინტერფეისი</h3>
+                  <figure class="interface-frame">
+                    <img
+                      class="interface-img"
+                      src="${topic.interfaceImage}"
+                      alt="${topic.interfaceAlt || topic.title}"
+                      loading="lazy"
+                      onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                    />
+                    <div class="interface-fallback">
+                      სურათი ამჟამად ვერ ჩაიტვირთა. ინტერნეტთან დაკავშირების შემდეგ სცადე გვერდის განახლება.
+                    </div>
+                    <figcaption class="interface-caption">${topic.interfaceCaption || ''}</figcaption>
+                  </figure>
+                </div>
+              ` : ''}
+
+              <div class="content-box">
+                <h3 style="color:${topic.color};">🖼️ ვიზუალური სქემა</h3>
+                <div class="visual-schema-box">${topic.schemaSvg}</div>
+              </div>
+
+              <div class="content-box">
+                <h3 style="color:${topic.color};">🔑 ძირითადი ტერმინები</h3>
+                ${termsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="topic-footer-actions">
+            <button class="btn ${isStudied ? 'btn-success' : 'btn-outline'}" onclick="toggleTopicStudied('${topic.id}')">
+            <div class="mini-progress-card">
+              <div>
+                <h3 style="font-size:1.15rem; font-weight:800; color:#0f172a;">შენი სასწავლო პროგრესი: ${overall}%</h3>
+                <p style="font-size:0.9rem; color:var(--text-muted);">
+                  შესწავლილი თემები: <strong>${studiedCount}/7</strong> • გავლილი ქვიზები: <strong>${quizzesCount}/7</strong> • შესრულებული სავარჯიშოები: <strong>${exCount}/21</strong>
+                </p>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${overall}%"></div>
+                </div>
+              </div>
+              <button class="btn btn-outline" onclick="navigateTo('progress')">ჩემი ჯილდოები და პროგრესი</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleTopicStudied(topicId) {
+      const idx = appState.progress.studiedTopics.indexOf(topicId);
+      if (idx === -1) {
+        appState.progress.studiedTopics.push(topicId);
+      } else {
+        appState.progress.studiedTopics.splice(idx, 1);
+      }
+      saveProgress();
+      renderApp();
+    }
+
+    /* ========================================================================
+       12. III ბლოკი — ინტერაქტიული ქვიზები
+       ======================================================================== */
+    function renderQuizzesView() {
+      if (appState.quizSession) {
+        return renderActiveQuiz();
+      }
+
+      const cardsHtml = TOPICS_DATA.map(topic => {
+        const bestScore = appState.progress.quizScores[topic.id];
+        const hasScore = typeof bestScore === "number";
+        const qCount = QUIZZES_DATA[topic.id].length;
+        return `
+          <div class="topic-card">
+            <div class="topic-card-banner" style="background:${topic.color};">
+              <div>
+                <span style="font-size:0.82rem; font-weight:700;">ქვიზი ${topic.number} • ${qCount} კითხვა</span>
+                ${hasScore ? `<div style="margin-top:0.35rem;"><span class="badge" style="background:#fff; color:${topic.color};">საუკეთესო: ${bestScore}%</span></div>` : ""}
+              </div>
+              <div>${topic.svgIcon}</div>
+            </div>
+            <div class="topic-card-body">
+              <div>
+                <h3>${topic.title}</h3>
+                <p>შეამოწმე თეორიული ცოდნა და პრაქტიკული უნარები ${qCount} მრავალფეროვანი კითხვით.</p>
+              </div>
+              <button class="btn" style="background:${topic.color}; color:#fff; width:100%;" onclick="startQuiz('${topic.id}')">
+                ${hasScore ? "თავიდან გავლა →" : "ქვიზის დაწყება →"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="section-fade">
+          <div class="section-header">
+            <h2>ინტერაქტიული ქვიზები</h2>
+            <p>აირჩიე თემა და უპასუხე კითხვებს. ყოველი კითხვის შემდეგ მიიღებ მყისიერ უკუკავშირს, ბოლოს კი — დეტალურ შეფასებას.</p>
+          </div>
+          <div class="topics-grid">${cardsHtml}</div>
+        </div>
+      `;
+    }
+
+    function startQuiz(topicId) {
+      appState.currentView = "quizzes";
+      appState.quizSession = {
+        topicId: topicId,
+        currentIndex: 0,
+        answers: [], // ინახავს მომხმარებლის პასუხებს თითოეულ კითხვაზე
+        checkedCurrent: false,
+        tempSelection: null, // მიმდინარე კითხვის დროებითი მონიშვნა
+        finished: false,
+        showReview: false
+      };
+      renderApp();
+    }
+
+    function exitQuizToMenu() {
+      appState.quizSession = null;
+      renderApp();
+    }
+
+    function renderActiveQuiz() {
+      const session = appState.quizSession;
+      const topic = TOPICS_DATA.find(t => t.id === session.topicId);
+      const questions = QUIZZES_DATA[session.topicId];
+
+      if (session.finished) {
+        return renderQuizResults(topic, questions, session);
+      }
+
+      const q = questions[session.currentIndex];
+      const progressPct = Math.round(((session.currentIndex + 1) / questions.length) * 100);
+
+      let inputAreaHtml = "";
+
+      if (q.type === "single" || q.type === "boolean" || q.type === "situational") {
+        const letters = ["ა", "ბ", "გ", "დ"];
+        inputAreaHtml = `<div class="options-list">` + q.options.map((opt, idx) => {
+          let cls = "option-btn";
+          if (session.tempSelection === idx) cls += " selected";
+          if (session.checkedCurrent) {
+            if (idx === q.correct) cls += " correct";
+            else if (session.tempSelection === idx && idx !== q.correct) cls += " wrong";
+          }
+          return `
+            <button class="${cls}" ${session.checkedCurrent ? "disabled" : ""} onclick="selectSingleOption(${idx})">
+              <span class="option-marker">${letters[idx] || idx + 1}</span>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join("") + `</div>`;
+      } else if (q.type === "multiple") {
+        const selectedArr = Array.isArray(session.tempSelection) ? session.tempSelection : [];
+        inputAreaHtml = `<p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;">მონიშნე ყველა სწორი ვარიანტი და დააჭირე „პასუხის შემოწმება“:</p><div class="options-list">` +
+          q.options.map((opt, idx) => {
+            const isPicked = selectedArr.includes(idx);
+            let cls = "option-btn multiple";
+            if (isPicked) cls += " selected";
+            if (session.checkedCurrent) {
+              if (q.correct.includes(idx)) cls += " correct";
+              else if (isPicked && !q.correct.includes(idx)) cls += " wrong";
+            }
+            return `
+              <button class="${cls}" ${session.checkedCurrent ? "disabled" : ""} onclick="toggleMultiOption(${idx})">
+                <span class="option-marker">${isPicked ? "✓" : ""}</span>
+                <span>${opt}</span>
+              </button>
+            `;
+          }).join("") + `</div>`;
+      } else if (q.type === "matching") {
+        const currentMatches = Array.isArray(session.tempSelection) ? session.tempSelection : new Array(q.pairs.length).fill("");
+        const rightChoices = q.pairs.map(p => p.right);
+        inputAreaHtml = `<div class="options-list">` + q.pairs.map((pair, idx) => {
+          const val = currentMatches[idx] || "";
+          let borderStyle = "";
+          if (session.checkedCurrent) {
+            borderStyle = val === pair.right ? "border-color:#059669; background:#ecfdf5;" : "border-color:#dc2626; background:#fef2f2;";
+          }
+          return `
+            <div class="matching-row" style="${borderStyle}">
+              <div style="font-weight:700; font-size:0.95rem;">${idx + 1}. ${pair.left}</div>
+              <div>
+                <select class="matching-select" ${session.checkedCurrent ? "disabled" : ""} onchange="selectMatchOption(${idx}, this.value)">
+                  <option value="">— აირჩიე შესაბამისი პასუხი —</option>
+                  ${rightChoices.map(rc => `<option value="${rc}" ${val === rc ? "selected" : ""}>${rc}</option>`).join("")}
+                </select>
+                ${session.checkedCurrent && val !== pair.right ? `<div style="font-size:0.82rem; color:#059669; margin-top:0.3rem; font-weight:700;">სწორია: ${pair.right}</div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      // მყისიერი უკუკავშირი შემოწმების შემდეგ
+      let feedbackHtml = "";
+      if (session.checkedCurrent) {
+        const lastAns = session.answers[session.currentIndex];
+        feedbackHtml = `
+          <div class="instant-feedback ${lastAns.isCorrect ? "ok" : "err"}">
+            <strong>${lastAns.isCorrect ? "✓ სწორია!" : "✕ არასწორია!"}</strong>
+            <p style="margin-top:0.3rem;">${q.explanation}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="section-fade">
+          <div style="max-width:840px; margin:0 auto 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <button class="btn btn-outline" onclick="exitQuizToMenu()">← ქვიზების სიაში დაბრუნება</button>
+            <span style="font-weight:800; color:${topic.color};">${topic.title}</span>
+          </div>
+
+          <div class="quiz-container">
+            <div class="quiz-top-bar">
+              <span>კითხვა ${session.currentIndex + 1} / ${questions.length}</span>
+              <span>${progressPct}%</span>
+            </div>
+            <div class="progress-track" style="margin-bottom:1.5rem;">
+              <div class="progress-fill" style="width:${progressPct}%; background:${topic.color};"></div>
+            </div>
+
+            <span class="question-type-badge" style="background:${topic.bgLight}; color:${topic.color};">${q.typeLabel}</span>
+            <div class="question-text">${q.q}</div>
+
+            ${inputAreaHtml}
+            ${feedbackHtml}
+
+            <div style="display:flex; justify-content:flex-end; gap:0.75rem; flex-wrap:wrap;">
+              ${!session.checkedCurrent
+                ? `<button class="btn btn-primary" style="background:${topic.color};" onclick="checkCurrentAnswer()">პასუხის შემოწმება</button>`
+                : `<button class="btn btn-success" onclick="nextQuestion()">${session.currentIndex + 1 < questions.length ? "შემდეგი კითხვა →" : "შედეგის ნახვა ★"}</button>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSingleOption(idx) {
+      appState.quizSession.tempSelection = idx;
+      renderApp();
+    }
+
+    function toggleMultiOption(idx) {
+      if (!Array.isArray(appState.quizSession.tempSelection)) {
+        appState.quizSession.tempSelection = [];
+      }
+      const arr = appState.quizSession.tempSelection;
+      const pos = arr.indexOf(idx);
+      if (pos === -1) arr.push(idx);
+      else arr.splice(pos, 1);
+      renderApp();
+    }
+
+    function selectMatchOption(rowIdx, val) {
+      const q = QUIZZES_DATA[appState.quizSession.topicId][appState.quizSession.currentIndex];
+      if (!Array.isArray(appState.quizSession.tempSelection)) {
+        appState.quizSession.tempSelection = new Array(q.pairs.length).fill("");
+      }
+      appState.quizSession.tempSelection[rowIdx] = val;
+    }
+
+    function checkCurrentAnswer() {
+      const session = appState.quizSession;
+      const q = QUIZZES_DATA[session.topicId][session.currentIndex];
+      const sel = session.tempSelection;
+
+      // ვალიდაცია, რომ მოსწავლემ პასუხი მონიშნა
+      if (q.type === "single" || q.type === "boolean" || q.type === "situational") {
+        if (sel === null || sel === undefined) {
+          showModal("ყურადღება", "გთხოვ მონიშნო ერთ-ერთი პასუხი!", [{ label: "გასაგებია" }]);
+          return;
+        }
+      } else if (q.type === "multiple") {
+        if (!Array.isArray(sel) || sel.length === 0) {
+          showModal("ყურადღება", "გთხოვ მონიშნო მინიმუმ ერთი სავარაუდო პასუხი!", [{ label: "გასაგებია" }]);
+          return;
+        }
+      } else if (q.type === "matching") {
+        if (!Array.isArray(sel) || sel.some(v => !v)) {
+          showModal("ყურადღება", "გთხოვ შეავსო ყველა შესაბამისობის ველი!", [{ label: "გასაგებია" }]);
+          return;
+        }
+      }
+
+      let isCorrect = false;
+      if (q.type === "single" || q.type === "boolean" || q.type === "situational") {
+        isCorrect = sel === q.correct;
+      } else if (q.type === "multiple") {
+        const sortedUser = [...sel].sort().join(",");
+        const sortedCorrect = [...q.correct].sort().join(",");
+        isCorrect = sortedUser === sortedCorrect;
+      } else if (q.type === "matching") {
+        isCorrect = q.pairs.every((p, idx) => sel[idx] === p.right);
+      }
+
+      session.answers[session.currentIndex] = {
+        userAnswer: sel,
+        isCorrect: isCorrect
+      };
+      session.checkedCurrent = true;
+      renderApp();
+    }
+
+    function nextQuestion() {
+      const session = appState.quizSession;
+      const questions = QUIZZES_DATA[session.topicId];
+
+      if (session.currentIndex + 1 < questions.length) {
+        session.currentIndex++;
+        session.checkedCurrent = false;
+        session.tempSelection = null;
+      } else {
+        session.finished = true;
+        // ქულის გამოთვლა და შენახვა LocalStorage-ში
+        const correctCount = session.answers.filter(a => a && a.isCorrect).length;
+        const pct = Math.round((correctCount / questions.length) * 100);
+        const prevBest = appState.progress.quizScores[session.topicId] || 0;
+        if (pct >= prevBest) {
+          appState.progress.quizScores[session.topicId] = pct;
+          saveProgress();
+        }
+      }
+      renderApp();
+    }
+
+    function toggleReviewAnswers() {
+      appState.quizSession.showReview = !appState.quizSession.showReview;
+      renderApp();
+    }
+
+    function getGradeEvaluation(pct) {
+      if (pct >= 90) {
+        return {
+          status: "შესანიშნავი შედეგი! 🏆",
+          color: "#059669",
+          bg: "#ecfdf5",
+          feedback: "ბრწყინვალეა! შენ სრულყოფილად ფლობ ამ თემის როგორც თეორიულ მასალას, ისე პრაქტიკულ მოქმედებებს. ახლა თამამად შეგიძლია შეასრულო პრაქტიკული სავარჯიშოები!"
+        };
+      } else if (pct >= 75) {
+        return {
+          status: "ძალიან კარგი შედეგი! 🌟",
+          color: "#0284c7",
+          bg: "#e0f2fe",
+          feedback: "ყოჩაღ! შენ ძალიან კარგად გაიგე მასალა. გადახედე დაშვებულ 1–2 შეცდომას, რომ შედეგი 100%-მდე გააუმჯობესო."
+        };
+      } else if (pct >= 60) {
+        return {
+          status: "კარგი შედეგი! 👍",
+          color: "#7c3aed",
+          bg: "#ede9fe",
+          feedback: "კარგი დასაწყისია! ძირითადი საკითხები იცი, თუმცა გირჩევ კიდევ ერთხელ გადაავლო თვალი სასწავლო თემის ტერმინებსა და ინსტრუქციებს."
+        };
+      } else if (pct >= 40) {
+        return {
+          status: "საჭიროებს გაუმჯობესებას 📚",
+          color: "#d97706",
+          bg: "#fffbeb",
+          feedback: "არ დანებდე! გახსენი პასუხების განმარტებები, გაეცანი თეორიულ მასალას თავიდან და სცადე ქვიზის ხელახლა გავლა."
+        };
+      } else {
+        return {
+          status: "საჭიროა მასალის ხელახლა შესწავლა 🔍",
+          color: "#dc2626",
+          bg: "#fef2f2",
+          feedback: "სასურველია დაბრუნდე სასწავლო თემის გვერდზე, ყურადღებით წაიკითხო ნაბიჯ-ნაბიჯ ინსტრუქციები და შემდეგ ისევ სცადო ქვიზი."
+        };
+      }
+    }
+
+    function renderQuizResults(topic, questions, session) {
+      const correctCount = session.answers.filter(a => a && a.isCorrect).length;
+      const wrongCount = questions.length - correctCount;
+      const pct = Math.round((correctCount / questions.length) * 100);
+      const evalInfo = getGradeEvaluation(pct);
+
+      let reviewHtml = "";
+      if (session.showReview) {
+        reviewHtml = `<div style="margin-top:1.75rem; text-align:left;">
+          <h3 style="margin-bottom:1rem; font-size:1.2rem; font-weight:800;">📋 კითხვებისა და პასუხების დეტალური განხილვა</h3>
+          ` + questions.map((q, idx) => {
+            const ans = session.answers[idx];
+            let userText = "";
+            let correctText = "";
+
+            if (q.type === "single" || q.type === "boolean" || q.type === "situational") {
+              userText = q.options[ans.userAnswer];
+              correctText = q.options[q.correct];
+            } else if (q.type === "multiple") {
+              userText = ans.userAnswer.map(i => q.options[i]).join("; ");
+              correctText = q.correct.map(i => q.options[i]).join("; ");
+            } else if (q.type === "matching") {
+              userText = q.pairs.map((p, i) => `${p.left} → ${ans.userAnswer[i]}`).join(" | ");
+              correctText = q.pairs.map(p => `${p.left} → ${p.right}`).join(" | ");
+            }
+
+            return `
+              <div class="review-item" style="border-left:4px solid ${ans.isCorrect ? "#059669" : "#dc2626"};">
+                <div style="font-weight:800; margin-bottom:0.4rem;">${idx + 1}. ${q.q}</div>
+                <div style="font-size:0.9rem; color:${ans.isCorrect ? "#059669" : "#dc2626"}; font-weight:700;">
+                  შენი პასუხი: ${userText} (${ans.isCorrect ? "სწორია" : "არასწორია"})
+                </div>
+                ${!ans.isCorrect ? `<div style="font-size:0.9rem; color:#059669; font-weight:700; margin-top:0.2rem;">სწორი პასუხი: ${correctText}</div>` : ""}
+                <div style="font-size:0.88rem; color:#475569; margin-top:0.4rem;"><em>განმარტება:</em> ${q.explanation}</div>
+              </div>
+            `;
+          }).join("") + `</div>`;
+      }
+
+      return `
+        <div class="section-fade">
+          <div class="quiz-container" style="text-align:center;">
+            <span class="badge" style="background:${topic.bgLight}; color:${topic.color}; margin-bottom:0.75rem;">${topic.title}</span>
+            <h2 style="font-size:1.75rem; font-weight:800; margin-bottom:1rem;">ქვიზი დასრულებულია!</h2>
+
+            <div style="display:flex; justify-content:center; gap:1.1rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+              <div style="background:var(--bg-subtle); padding:1rem 1.45rem; border-radius:14px; border:1px solid var(--border-soft);">
+                <div style="font-size:0.85rem; color:#64748b;">მიღებული ქულა</div>
+                <div style="font-size:1.8rem; font-weight:800; color:#0f172a;">${correctCount} / ${questions.length}</div>
+              </div>
+              <div style="background:var(--bg-subtle); padding:1rem 1.45rem; border-radius:14px; border:1px solid var(--border-soft);">
+                <div style="font-size:0.85rem; color:#64748b;">პროცენტული შედეგი</div>
+                <div style="font-size:1.8rem; font-weight:800; color:${evalInfo.color};">${pct}%</div>
+              </div>
+              <div style="background:#ecfdf5; padding:1rem 1.45rem; border-radius:14px; border:1px solid #a7f3d0;">
+                <div style="font-size:0.85rem; color:#065f46;">სწორი პასუხი</div>
+                <div style="font-size:1.8rem; font-weight:800; color:#059669;">${correctCount}</div>
+              </div>
+              <div style="background:#fef2f2; padding:1rem 1.45rem; border-radius:14px; border:1px solid #fecaca;">
+                <div style="font-size:0.85rem; color:#991b1b;">არასწორი პასუხი</div>
+                <div style="font-size:1.8rem; font-weight:800; color:#dc2626;">${wrongCount}</div>
+              </div>
+            </div>
+
+            <div style="background:${evalInfo.bg}; border:1.5px solid ${evalInfo.color}45; border-radius:14px; padding:1.25rem; margin-bottom:1.5rem;">
+              <h3 style="color:${evalInfo.color}; font-size:1.25rem; font-weight:800; margin-bottom:0.4rem;">${evalInfo.status}</h3>
+              <p style="color:#1e293b; font-size:0.96rem;">${evalInfo.feedback}</p>
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="toggleReviewAnswers()">
+                ${session.showReview ? "პასუხების დამალვა" : "პასუხების ნახვა (განმარტებებით)"}
+              </button>
+              <button class="btn btn-primary" style="background:${topic.color};" onclick="startQuiz('${topic.id}')">
+                თავიდან დაწყება ↻
+              </button>
+              <button class="btn btn-outline" onclick="navigateTo('topic-detail', '${topic.id}')">
+                თემაზე დაბრუნება
+              </button>
+            </div>
+
+            ${reviewHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       13. IV ბლოკი — პრაქტიკული სავარჯიშოები (21 დავალება)
+       ======================================================================== */
+    function renderExercisesView() {
+      const filter = appState.exerciseFilter;
+      const filteredList = filter === "all"
+        ? EXERCISES_DATA
+        : EXERCISES_DATA.filter(ex => ex.topicId === filter);
+
+      const pillsHtml = `
+        <button class="pill-btn ${filter === 'all' ? 'active' : ''}" onclick="setExerciseFilter('all')">ყველა (21)</button>
+        ${TOPICS_DATA.map(t => `
+          <button class="pill-btn ${filter === t.id ? 'active' : ''}"
+            style="${filter === t.id ? `background:${t.color}; border-color:${t.color};` : ''}"
+            onclick="setExerciseFilter('${t.id}')">${t.title.replace("გრაფიკული რედაქტორი ", "").replace("ტექსტური რედაქტორი ", "").replace("ელექტრონული ცხრილები ", "").replace("საპრეზენტაციო პროგრამა ", "").replace("ვიზუალური პროგრამირების გარემო ", "")}</button>
+        `).join("")}
+      `;
+
+      const cardsHtml = filteredList.map(ex => {
+        const topic = TOPICS_DATA.find(t => t.id === ex.topicId);
+        const isDone = appState.progress.completedExercises.includes(ex.id);
+
+        return `
+          <div class="exercise-card ${isDone ? 'completed' : ''}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+                <span class="badge" style="background:${topic.bgLight}; color:${topic.color};">${topic.title}</span>
+                ${isDone ? `<span class="badge" style="background:#d1fae5; color:#065f46;">✓ შესრულებულია</span>` : ""}
+              </div>
+
+              <h3 style="font-size:1.18rem; font-weight:800; margin-bottom:0.45rem; color:#0f172a;">${ex.title}</h3>
+              <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.85rem;"><strong>მიზანი:</strong> ${ex.goal}</p>
+
+              <div style="font-size:0.88rem; font-weight:800; color:#0f172a; margin-bottom:0.35rem;">შესრულების ნაბიჯები:</div>
+              <ol style="padding-left:1.25rem; font-size:0.89rem; color:var(--text-body); margin-bottom:0.9rem;">
+                ${ex.steps.map(s => `<li style="margin-bottom:0.28rem;">${s}</li>`).join("")}
+              </ol>
+
+              <div style="font-size:0.86rem; background:var(--bg-subtle); border:1px solid var(--border-soft); padding:0.7rem 0.85rem; border-radius:9px; color:#334155;">
+                <strong>მოსალოდნელი შედეგი:</strong> ${ex.expectedResult}
+              </div>
+
+              <div class="checklist-box">
+                <div style="font-size:0.85rem; font-weight:800; margin-bottom:0.45rem; color:#0f172a;">თვითშეფასების ჩეკლისტი:</div>
+                ${ex.checklist.map((item, i) => `
+                  <label class="checklist-label">
+                    <input type="checkbox" ${isDone ? "checked" : ""} onchange="onChecklistChange('${ex.id}')"/>
+                    <span>${item}</span>
+                  </label>
+                `).join("")}
+              </div>
+            </div>
+
+            <button class="btn ${isDone ? 'btn-success' : 'btn-outline'}" style="width:100%;" onclick="toggleExerciseCompleted('${ex.id}')">
+              ${isDone ? "✓ მონიშნულია შესრულებულად" : "მოვნიშნე შესრულებულად"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="section-fade">
+          <div class="section-header">
+            <h2>პრაქტიკული სავარჯიშოები</h2>
+            <p>შეასრულე დავალებები კომპიუტერში, გადაამოწმე თვითშეფასების ჩეკლისტი და მონიშნე შესრულებულად.</p>
+          </div>
+
+          <div class="filter-pills">${pillsHtml}</div>
+          <div class="exercises-grid">${cardsHtml}</div>
+        </div>
+      `;
+    }
+
+    function setExerciseFilter(filterKey) {
+      appState.exerciseFilter = filterKey;
+      renderApp();
+    }
+
+    function onChecklistChange(exId) {
+      // ჩეკლისტის მონიშვნა ინტერაქტიულად ეხმარება მოსწავლეს თვითშეფასებაში
+    }
+
+    function toggleExerciseCompleted(exId) {
+      const idx = appState.progress.completedExercises.indexOf(exId);
+      if (idx === -1) {
+        appState.progress.completedExercises.push(exId);
+      } else {
+        appState.progress.completedExercises.splice(idx, 1);
+      }
+      saveProgress();
+      renderApp();
+    }
+
+    /* ========================================================================
+       14. V ბლოკი — შეფასების რუბრიკები (ინტერაქტიული)
+       ======================================================================== */
+    function renderRubricsView() {
+      const topicId = appState.rubricTopicId;
+      const rubric = RUBRICS_DATA[topicId] || RUBRICS_DATA.paint;
+      const topicObj = TOPICS_DATA.find(t => t.id === topicId) || TOPICS_DATA[0];
+      const selections = appState.rubricSelections[topicId] || {};
+
+      const selectorHtml = `
+        <div class="filter-pills">
+          ${TOPICS_DATA.map(t => `
+            <button class="pill-btn ${t.id === topicId ? 'active' : ''}"
+              style="${t.id === topicId ? `background:${t.color}; border-color:${t.color};` : ''}"
+              onclick="selectRubricTopic('${t.id}')">${t.title.replace("გრაფიკული რედაქტორი ", "").replace("ტექსტური რედაქტორი ", "").replace("ელექტრონული ცხრილები ", "").replace("საპრეზენტაციო პროგრამა ", "").replace("ვიზუალური პროგრამირების გარემო ", "")}</button>
+          `).join("")}
+        </div>
+      `;
+
+      const rowsHtml = rubric.criteria.map((crit, cIdx) => {
+        const pickedLevel = selections[cIdx];
+        return `
+          <tr>
+            <td style="font-weight:800; color:#0f172a; width:20%;">${crit.name}</td>
+            ${[4, 3, 2, 1].map(lvl => {
+              const isPicked = pickedLevel === lvl;
+              return `
+                <td class="rubric-cell-selectable ${isPicked ? 'picked' : ''}"
+                    tabindex="0"
+                    role="button"
+                    aria-label="${crit.name}, დონე ${lvl}: ${crit.levels[lvl]}"
+                    onclick="pickRubricLevel('${topicId}', ${cIdx}, ${lvl})"
+                    onkeydown="handleActivationKey(event, () => pickRubricLevel('${topicId}', ${cIdx}, ${lvl}))">
+                  <div style="font-size:0.78rem; font-weight:800; color:${topicObj.color}; margin-bottom:0.25rem;">
+                    ${isPicked ? "✓ არჩეულია (" + lvl + " ქულა)" : lvl + " ქულა"}
+                  </div>
+                  <div>${crit.levels[lvl]}</div>
+                </td>
+              `;
+            }).join("")}
+          </tr>
+        `;
+      }).join("");
+
+      // ქულების დათვლა
+      const pickedValues = Object.values(selections);
+      const totalScore = pickedValues.reduce((acc, v) => acc + v, 0);
+      const maxScore = rubric.criteria.length * 4; // 20 ქულა
+      const allPicked = pickedValues.length === rubric.criteria.length;
+
+      let summaryComment = "დააწკაპუნე თითოეული კრიტერიუმის შესაბამის დონეზე (1–4 ქულა), რომ მიიღო შემაჯამებელი შეფასება.";
+      if (allPicked) {
+        if (totalScore >= 17) {
+          summaryComment = "შესანიშნავი ნამუშევარია! შენ სრულად და მაღალ დონეზე შეასრულე კრიტერიუმების მოთხოვნები.";
+        } else if (totalScore >= 13) {
+          summaryComment = "კარგი ნამუშევარია! ძირითადი მოთხოვნები შესრულებულია, მცირე დეტალების გაუმჯობესებით კიდევ უფრო მაღალ შედეგს მიაღწევ.";
+        } else if (totalScore >= 8) {
+          summaryComment = "საშუალო შედეგია. გირჩევ გადახედო ინსტრუქციებს და გააუმჯობესო ნამუშევრის ის ნაწილები, სადაც ნაკლები ქულა გაქვს.";
+        } else {
+          summaryComment = "ნამუშევარი საჭიროებს მნიშვნელოვან გაუმჯობესებას. გაიარე თეორიული მასალა და სცადე დავალების თავიდან შესრულება.";
+        }
+      }
+
+      return `
+        <div class="section-fade">
+          <div class="section-header">
+            <h2>შეფასების რუბრიკები</h2>
+            <p>გამოიყენე რუბრიკა თვითშეფასებისთვის ან მასწავლებლის შეფასებისთვის. მონიშნე სასურველი დონე თითოეულ სტრიქონში.</p>
+          </div>
+
+          ${selectorHtml}
+
+          <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:0.85rem; color:${topicObj.color};">${rubric.title}</h3>
+
+          <div class="rubric-table-wrap">
+            <table class="rubric-table">
+              <thead>
+                <tr>
+                  <th>შეფასების კრიტერიუმი</th>
+                  <th>4 ქულა — ბრწყინვალე</th>
+                  <th>3 ქულა — კარგი</th>
+                  <th>2 ქულა — დამაკმაყოფილებელი</th>
+                  <th>1 ქულა — საჭიროებს დახმარებას</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div class="rubric-summary-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+              <div>
+                <div style="font-size:0.9rem; color:var(--text-muted);">მონიშნული კრიტერიუმები: ${pickedValues.length} / ${rubric.criteria.length}</div>
+                <div style="font-size:1.5rem; font-weight:800; color:${topicObj.color}; margin-top:0.2rem;">
+                  ჯამური ქულა: ${totalScore} / ${maxScore}
+                </div>
+              </div>
+              <button class="btn btn-outline" onclick="resetRubricSelections('${topicId}')">მონიშვნების გასუფთავება</button>
+            </div>
+            <p style="margin-top:0.75rem; font-size:0.95rem; color:var(--text-body);">${summaryComment}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectRubricTopic(topicId) {
+      appState.rubricTopicId = topicId;
+      renderApp();
+    }
+
+    function pickRubricLevel(topicId, critIndex, level) {
+      if (!appState.rubricSelections[topicId]) {
+        appState.rubricSelections[topicId] = {};
+      }
+      appState.rubricSelections[topicId][critIndex] = level;
+      renderApp();
+    }
+
+    function resetRubricSelections(topicId) {
+      appState.rubricSelections[topicId] = {};
+      renderApp();
+    }
+
+    /* ========================================================================
+       15. VI ბლოკი — მოსწავლის პროგრესი და ჯილდოები (Badges)
+       ======================================================================== */
+    function renderProgressView() {
+      const p = appState.progress;
+      const overall = calculateOverallProgress();
+      const quizVals = Object.values(p.quizScores);
+      const avgQuiz = quizVals.length > 0
+        ? Math.round(quizVals.reduce((a, b) => a + b, 0) / quizVals.length)
+        : 0;
+
+      const unlockedBadgesCount = BADGES_CONFIG.filter(b => b.check(p)).length;
+
+      const badgesHtml = BADGES_CONFIG.map(badge => {
+        const isUnlocked = badge.check(p);
+        return `
+          <div class="badge-card ${isUnlocked ? 'unlocked' : 'locked'}">
+            <div class="badge-medal">${isUnlocked ? badge.icon : "🔒"}</div>
+            <h4 style="font-size:1.05rem; font-weight:800; margin-bottom:0.35rem; color:#0f172a;">${badge.title}</h4>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.65rem;">${badge.desc}</p>
+            <span class="badge" style="background:${isUnlocked ? '#fef3c7' : '#e2e8f0'}; color:${isUnlocked ? '#92400e' : '#475569'};">
+              ${isUnlocked ? "★ მოპოვებულია" : "ჯერ არ არის გახსნილი"}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="section-fade">
+          <div class="section-header">
+            <h2>ჩემი პროგრესი და ჯილდოები</h2>
+            <p>აქ ხედავ შენს მიღწევებს თითოეულ მიმართულებაზე. მონაცემები ავტომატურად ინახება ბრაუზერში (LocalStorage).</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div style="font-size:0.88rem; color:var(--text-muted);">საერთო პროგრესი</div>
+              <div class="stat-value">${overall}%</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${overall}%"></div></div>
+            </div>
+
+            <div class="stat-box">
+              <div style="font-size:0.88rem; color:var(--text-muted);">შესწავლილი თემები</div>
+              <div class="stat-value" style="color:#0284c7;">${p.studiedTopics.length} / 7</div>
+              <div style="font-size:0.82rem; color:#64748b; margin-top:0.35rem;">თეორიული მასალა</div>
+            </div>
+
+            <div class="stat-box">
+              <div style="font-size:0.88rem; color:var(--text-muted);">ქვიზების საშუალო ქულა</div>
+              <div class="stat-value" style="color:#7c3aed;">${avgQuiz}%</div>
+              <div style="font-size:0.82rem; color:#64748b; margin-top:0.35rem;">გავლილია ${quizVals.length} / 7 ქვიზი</div>
+            </div>
+
+            <div class="stat-box">
+              <div style="font-size:0.88rem; color:var(--text-muted);">შესრულებული სავარჯიშოები</div>
+              <div class="stat-value" style="color:#059669;">${p.completedExercises.length} / 21</div>
+              <div style="font-size:0.82rem; color:#64748b; margin-top:0.35rem;">მოპოვებული ჯილდოები: ${unlockedBadgesCount}/${BADGES_CONFIG.length}</div>
+            </div>
+          </div>
+
+          <h3 style="font-size:1.35rem; font-weight:800; margin-bottom:1rem; color:#0f172a;">🏅 ციფრული ჯილდოები (Badges)</h3>
+          <div class="badges-grid" style="margin-bottom:2.25rem;">${badgesHtml}</div>
+
+          <div style="background:var(--bg-surface); border-radius:var(--radius-lg); padding:1.4rem 1.6rem; border:1px solid var(--border-soft); box-shadow:var(--shadow-xs); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <div>
+              <strong style="color:#0f172a;">პროგრესის განულება</strong>
+              <p style="font-size:0.86rem; color:var(--text-muted);">თუ გსურს თავიდან დაიწყო ყველა თემის, ქვიზისა და სავარჯიშოს გავლა, შეგიძლია გაასუფთაო შენახული მონაცემები.</p>
+            </div>
+            <button class="btn btn-danger" onclick="confirmResetProgress()">პროგრესის გასუფთავება</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmResetProgress() {
+      showModal(
+        "პროგრესის გასუფთავება",
+        "ნამდვილად გსურს წაშალო ყველა შენახული შედეგი, ქვიზის ქულა და მოპოვებული ჯილდო?",
+        [
+          { label: "გაუქმება", cls: "btn-outline" },
+          {
+            label: "დიახ, წაშალე",
+            cls: "btn-danger",
+            onClick: () => {
+              appState.progress = {
+                studiedTopics: [],
+                quizScores: {},
+                completedExercises: []
+              };
+              saveProgress();
+              renderApp();
+            }
+          }
+        ]
+      );
+    }
+
+    /* ========================================================================
+       16. აპლიკაციის ინიციალიზაცია
+       ======================================================================== */
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        const modalEl = document.getElementById("customModal");
+        if (modalEl && modalEl.classList.contains("show")) {
+          closeModal();
+        }
+        const navEl = document.getElementById("navLinks");
+        if (navEl && navEl.classList.contains("open")) {
+          navEl.classList.remove("open");
+        }
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
